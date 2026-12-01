@@ -10,6 +10,8 @@ profiles:
           2000: 45
           4000: 50
           8000: 55
+        # Required by WHIS (0 = no outer-hair-cell compression, 1 = healthy); MSBG ignores it.
+        compression_health: 0.5
       right:
         loss_db_by_band:
           250: 30
@@ -18,3 +20,4 @@ profiles:
           2000: 45
           4000: 50
           8000: 55
+        compression_health: 0.5
