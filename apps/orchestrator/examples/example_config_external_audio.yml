@@ -1,0 +1,41 @@
+# Degradación auditiva de un directorio de audio que no salió de RAVEN ni de Pyroomacoustics.
+#   uv run --project apps/orchestrator python -m acoustic_orchestrator degrade-directory \
+#     apps/orchestrator/examples/example_config_external_audio.yml --submit
+# Las rutas relativas se resuelven contra el directorio de este archivo.
+external_audio:
+  # Corpus de entrada: WAV estéreo. MSBG exige 44.1 kHz; WHIS acepta 44.1 o 48 kHz.
+  # Los archivos incompatibles con un procesador quedan omitidos (skipped) con el motivo.
+  input_dir: ../../../data/external_corpus
+  # Fuera de input_dir. Salidas en {output_dir}/degraded/{processor}/{hearing_profile_id}/{ruta_relativa}.wav
+  # (+ .json), replicando las subcarpetas de la entrada; manifiesto e índices en {output_dir}/metadata/.
+  output_dir: ../../../data/external_corpus_degraded
+  # true: input_dir y todas sus subcarpetas; false: solo el primer nivel.
+  recursive: true
+  # Glob sobre el nombre de archivo (sin "/"), sin distinguir mayúsculas.
+  pattern: "*.wav"
+  # Obligatoria con presentation_level_range_db_spl: P se muestrea por archivo de forma determinista.
+  random_seed: 1234
+hearing_degradation:
+  hearing_profiles_path: ./hearing_profiles.yaml
+  processors: [msbg, whis]
+  # Obligatoria y solo presentation_level: el nivel digital de un audio externo no tiene relación
+  # conocida con dB SPL. K se calcula una vez por archivo y lo comparten todos los procesadores.
+  calibration:
+    mode: presentation_level
+    # Alternativa: presentation_level_db_spl: 65
+    presentation_level_range_db_spl: [55, 80]
+  outer_middle_ear: itu
+  msbg:
+    level_handling: true_level
+  whis:
+    # Debe contener WHIS/WHISv302 y gammachirp-filterbank/GCFBv234.
+    install_root: ../../../../whis
+    matlab_executable: matlab
+    synth_method: dtvf
+  runner:
+    backend_project_path: ../../clarity-backend
+    entrypoint: python -m clarity_backend
+    auto_submit: false
+    use_uv: true
+    # true reprocesa todo aunque existan resultados válidos con la misma firma y el mismo hash.
+    force_rerun: false

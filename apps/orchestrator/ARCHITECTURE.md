@@ -47,6 +47,7 @@ estima por tiempo de reloj, sin multiplicar dos veces por workers.
 | Configuración | `config/models.py` | Modelos que reflejan las secciones YAML |
 | Configuración | `config/loader.py` | Carga YAML, compatibilidad legacy y rutas relativas al archivo de configuración |
 | Configuración | `config/validator.py` | Restricciones semánticas, assets, geometría, políticas y perfiles auditivos |
+| Configuración | `config/external_audio.py` | Carga y validación del YAML de `degrade-directory` (reutiliza las reglas de procesadores y catálogo) |
 | Experimento | `experiment/sampler.py` | Muestreo reproducible de salas, receptores, fuentes y ruido |
 | Experimento | `experiment/geometry.py`, `acoustic_geometry.py` | Geometría poligonal, áreas y restricciones espaciales |
 | Experimento | `experiment/room_acoustics.py` | Coeficientes de materiales y estimación acústica |
@@ -62,6 +63,7 @@ estima por tiempo de reloj, sin multiplicar dos veces por workers.
 | Pipeline | `pipeline/output_index.py` | Inspección de artefactos, estados, reanudación e índices JSONL |
 | Pipeline | `pipeline/clarity_handoff.py` | Elegibilidad variante/perfil y trabajos Clarity schema 1.0 |
 | Pipeline | `pipeline/clarity_runner.py` | Invocación del backend hermano `apps/clarity-backend` |
+| Pipeline | `pipeline/external_audio.py` | `degrade-directory`: descubrimiento recursivo, validación de formato por procesador, jobs, índice y envío para audio que no se renderizó |
 
 ## De configuración a variantes
 
@@ -105,3 +107,17 @@ La salida degradada por defecto es `output_audio/degraded/{processor}/{output_ty
 ## Límites del entorno
 
 El backend MATLAB requiere 44100 Hz, ITA Toolbox, RAVEN y assets locales. Su preparación de proyecto tiene una ruta Windows fija; una instalación en otro entorno requiere comprobarla. Se aplica semilla MATLAB, pero no se ha comprobado un mecanismo equivalente para todas las operaciones RAVEN. Las pruebas unitarias con mocks no sustituyen una verificación acústica completa.
+
+## Degradación de audio externo
+
+`degrade-directory CONFIG [--submit]` aplica los procesadores a WAV que no produjo un render. No carga `AppConfig`: su YAML tiene `external_audio` y `hearing_degradation`, modelado como `HearingProcessingConfig`, la base de `HearingDegradationConfig` sin `enabled`, `input_targets` ni `output_dir`. La calibración debe ser `presentation_level`.
+
+`pipeline/external_audio.py` recorre `input_dir` (recursivo por defecto, sin seguir enlaces simbólicos ni *junctions*), identifica cada archivo por su ruta relativa (`variant_id` sin extensión, `scene_id` su carpeta, `output_type: external_audio`) e inspecciona cada archivo una sola vez: encabezado, K con `compute_render_calibration` y SHA-256. Los jobs incompatibles con un procesador quedan `skipped` con su motivo. Los demás siguen el contrato de jobs Clarity con `input_render_metadata_path: null`, `input_source: external_audio` e `input_sha256`, y reutilizan `build_processor_config`, `build_processing_signature`, el runner y la validación de sidecars de `output_index`. Esa validación exige, para estos jobs, el mismo `input_source` e `input_sha256` en vez de metadata de render.
+
+```text
+<output_dir>/degraded/{processor}/{hearing_profile_id}/{variant_id}.wav (+ .json)
+<output_dir>/metadata/external_jobs.jsonl
+<output_dir>/metadata/external_index.jsonl
+<output_dir>/metadata/level_calibration.jsonl
+<output_dir>/metadata/whis_work/
+```

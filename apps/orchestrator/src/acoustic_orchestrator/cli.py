@@ -10,6 +10,9 @@ from acoustic_orchestrator.pipeline.render_pipeline import (
     render_static_scenes,
     run_clarity_handoff,
 )
+from acoustic_orchestrator.config.external_audio import load_external_audio_config
+from acoustic_orchestrator.pipeline.external_audio import prepare_external_audio
+from acoustic_orchestrator.pipeline.progress import ProgressReporter
 from acoustic_orchestrator.pipeline.circuit_reset import renew_exhausted_chains, reset_batch_circuit
 from acoustic_orchestrator.pipeline.interruption_recovery import reconcile_interrupted_chain
 from acoustic_orchestrator.pipeline.pool_result_recovery import reconcile_pool_result
@@ -87,6 +90,45 @@ def clarity_handoff(
                 f"completados={summary['completed_jobs']}",
                 f"bloqueados={summary['blocked_jobs']}",
                 f"omitidos={summary['skipped_jobs']}",
+                f"manifest={summary['manifest_path']}",
+                f"index={summary['index_path']}",
+                f"mensaje={summary['message']}",
+            ]
+        )
+    )
+
+
+@app.command("degrade-directory")
+def degrade_directory(
+    config: Path,
+    submit: bool = typer.Option(
+        False, "--submit", help="Ejecuta el backend tras planificar; sin la opción decide runner.auto_submit",
+    ),
+    no_progress: bool = typer.Option(False, "--no-progress", help="Desactiva el progreso en stderr, incluido Clarity"),
+) -> None:
+    """Aplica MSBG/WHIS a un directorio de audio que no fue renderizado (recorre subcarpetas)."""
+    try:
+        external_config = load_external_audio_config(config)
+    except (OSError, ValueError) as exc:
+        typer.echo(f"Configuración inválida para degrade-directory ({config}):", err=True)
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=2) from exc
+    with TerminalProgress(enabled=not no_progress) as terminal:
+        summary = prepare_external_audio(
+            external_config,
+            submit=True if submit else None,
+            progress=ProgressReporter(terminal if not no_progress else None),
+        )
+    typer.echo(
+        " ".join(
+            [
+                f"Audio externo: total={summary['total_jobs']}",
+                f"planificados={summary['planned_jobs']}",
+                f"reutilizados={summary['resumed_jobs']}",
+                f"omitidos={summary['skipped_jobs']}",
+                f"bloqueados={summary['blocked_jobs']}",
+                f"completados={summary['completed_jobs']}",
+                f"fallidos={summary['failed_jobs']}",
                 f"manifest={summary['manifest_path']}",
                 f"index={summary['index_path']}",
                 f"mensaje={summary['message']}",

@@ -131,6 +131,8 @@ La exportación escribe float32 en `output_audio/presentation/<playback_id>/`:
 
 Cada WAV va acompañado de un JSON con K, `k_play_db`, la ganancia y el SPL estimado por oído. Si alguna versión de un render superaría `max_spl_db` o recortaría, ese render no se exporta (`exceeds_max_spl` o `would_clip` en `export_summary.json`). Baje P o el volumen de reproducción y vuelva a medir `k_play_db`.
 
+Si los estímulos son grabaciones u otro audio que no salió de un render, degrádelos con `degrade-directory` en vez de `clarity-handoff` (ver la [guía del comando](../../apps/orchestrator/README.md#degrade-directory-external-audio)). Use `calibration.mode: presentation_level` con el nivel de escucha deseado, que es obligatorio en ese modo, y la misma `outer_middle_ear` y los mismos perfiles. `export-presentation` no lee esas salidas: aplique a mano a la versión original y a sus degradadas la misma ganancia por canal `K − k_play_db`, tomando K de `<output_dir>/metadata/level_calibration.jsonl` o del sidecar.
+
 ## 8. Qué escucha cada grupo
 
 | Grupo | Estímulos | Propósito |

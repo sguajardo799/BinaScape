@@ -129,6 +129,27 @@ def resolve_clarity_job_paths(
     }
 
 
+def resolve_external_job_paths(
+    *,
+    degraded_root: Path,
+    processor: str,
+    hearing_profile_id: str,
+    variant_id: str,
+) -> ClarityJobPaths:
+    """External audio outputs mirror the input tree: ``<degraded_root>/<processor>/<profile>/<variant_id>.wav``.
+
+    ``variant_id`` is the input path relative to ``input_dir`` without extension, so every
+    subfolder of the input is reproduced under each processor and profile.
+    """
+    output_wav = (degraded_root / processor / hearing_profile_id / f"{variant_id}.wav").resolve()
+    return {
+        "job_id": build_clarity_job_id(variant_id, hearing_profile_id, processor),
+        "output_dir": output_wav.parent.as_posix(),
+        "expected_output_wav_path": output_wav.as_posix(),
+        "expected_output_metadata_path": output_wav.with_suffix(".json").as_posix(),
+    }
+
+
 def find_unsupported_placeholders(pattern: str) -> set[str]:
     formatter = Formatter()
     placeholders = {

@@ -376,11 +376,10 @@ class WhisProcessorConfig(StrictConfigModel):
     synth_method: Literal["dtvf", "fbanasyn"] = "dtvf"
 
 
-class HearingDegradationConfig(StrictConfigModel):
-    enabled: bool = False
-    input_targets: list[str]
+class HearingProcessingConfig(StrictConfigModel):
+    """Processing fields shared by render degradation and external audio degradation."""
+
     hearing_profiles_path: Path
-    output_dir: Path | None = None
     runner: ClarityRunnerConfig = ClarityRunnerConfig()
     processors: list[HearingProcessorName] = Field(default_factory=lambda: ["msbg"], min_length=1)
     calibration: LevelCalibrationConfig | None = None
@@ -389,11 +388,35 @@ class HearingDegradationConfig(StrictConfigModel):
     whis: WhisProcessorConfig | None = None
 
     @model_validator(mode="after")
-    def _reject_repeated_processors(self) -> "HearingDegradationConfig":
+    def _reject_repeated_processors(self) -> "HearingProcessingConfig":
         repeated = sorted({name for name in self.processors if self.processors.count(name) > 1})
         if repeated:
             raise ValueError(f"hearing_degradation.processors no admite repetidos: {', '.join(repeated)}")
         return self
+
+
+class HearingDegradationConfig(HearingProcessingConfig):
+    """Render degradation: the shared processing block plus render target selection."""
+
+    enabled: bool = False
+    input_targets: list[str]
+    output_dir: Path | None = None
+
+
+class ExternalAudioSourceConfig(StrictConfigModel):
+    """A directory of audio that no render produced, degraded by ``degrade-directory``."""
+
+    input_dir: Path
+    output_dir: Path
+    recursive: bool = True
+    # Glob on the file name only; recursion is controlled by ``recursive``.
+    pattern: str = "*.wav"
+    random_seed: int | None = None
+
+
+class ExternalAudioDegradationConfig(StrictConfigModel):
+    external_audio: ExternalAudioSourceConfig
+    hearing_degradation: HearingProcessingConfig
 
 
 class AppConfig(StrictConfigModel):

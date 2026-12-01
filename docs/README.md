@@ -13,6 +13,7 @@ Entrada técnica del monorepo: cuatro aplicaciones, generación estática y aná
 | Revisar evidencias y cambios documentales | [Auditoría](maintenance/documentation-audit.md) |
 | Calibrar niveles para escuchar estímulos (NH vs IH) con MSBG y WHIS | [Guía de validación de simuladores](guides/calibration-simulator-validation.md) |
 | Calibrar niveles para generar datasets de entrenamiento | [Guía de datasets para redes](guides/calibration-nn-dataset.md) |
+| Aplicar pérdida auditiva a audio que no se renderizó (directorios y subcarpetas) | [degrade-directory](../apps/orchestrator/README.md#degrade-directory-external-audio) y [flujo 3b](architecture/data-flow.md#3b-audio-externo-a-degradación-sin-render) |
 | Consultar decisiones históricas cerradas | [Índice PRD](PRD/README.md) |
 
 ## Guías locales

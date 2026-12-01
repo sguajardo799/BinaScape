@@ -240,11 +240,14 @@ def _prepare_job(job: dict[str, Any], work_root: Path, profile: dict[str, Any]) 
         raise ValueError(f"El job {job['job_id']} no trae una escala efectiva K válida (calibration.effective_scale_db_spl)")
 
     input_path = Path(job["input_wav_path"]).resolve()
-    render_metadata = Path(job["input_render_metadata_path"]).resolve()
     if not input_path.is_file():
         raise FileNotFoundError(f"No existe el WAV de entrada para {job['job_id']}: {input_path}")
-    if not render_metadata.is_file():
-        raise FileNotFoundError(f"No existe el metadata de render de entrada para {job['job_id']}: {render_metadata}")
+    # External audio jobs carry no render sidecar (input_render_metadata_path null or absent).
+    raw_render_metadata = job.get("input_render_metadata_path")
+    if raw_render_metadata is not None and not Path(raw_render_metadata).resolve().is_file():
+        raise FileNotFoundError(
+            f"No existe el metadata de render de entrada para {job['job_id']}: {Path(raw_render_metadata).resolve()}"
+        )
     try:
         audio, sample_rate = sf.read(input_path, always_2d=True)
         input_info = sf.info(input_path)

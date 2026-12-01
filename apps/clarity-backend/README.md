@@ -186,7 +186,7 @@ Contract notes:
 - `backend_invocation` belongs to the orchestrator handoff contract. The backend
   does not consume it or copy it into result metadata; `run_id` is also not copied.
 - Relative paths in jobs resolve against the process working directory, not the
-  manifest directory. The render sidecar is checked for existence; its content
+  manifest directory. A declared render sidecar is checked for existence; its content
   is not parsed by this backend.
 - `expected_output_wav_path` and `expected_output_metadata_path` are
   authoritative. The backend must not infer fixed output names.
@@ -196,6 +196,20 @@ Contract notes:
   render. The orchestrator computes it once per render; the backend uses it as is and
   never recomputes it. A job without a finite K fails. Each ear is simulated at
   `K + 20*log10(rms_ear)` and the output stays in the input digital domain.
+
+### External audio jobs
+
+`acoustic-orchestrator degrade-directory` plans jobs for audio that no render produced.
+Those jobs follow the same contract with three differences:
+
+- `"input_render_metadata_path": null` (or the field is absent). No render sidecar is
+  checked. A job that declares a path still fails if the file does not exist.
+- `"input_source": "external_audio"` and `"output_type": "external_audio"`.
+- `"input_sha256"`: the SHA-256 the orchestrator computed for the input WAV when
+  planning. The backend does not hash the input; it copies the value into the sidecar.
+
+Processors, format rules (stereo; 44.1 kHz for MSBG, 44.1/48 kHz for WHIS) and the
+handling of K are identical for both kinds of job.
 
 ## Processors
 
@@ -334,7 +348,10 @@ For each job, the backend writes to the explicit paths in the job:
 Successful metadata includes:
 
 - job identity fields
-- resolved input and output paths
+- resolved input and output paths; `input_render_metadata_path` is `null` for external
+  audio
+- `input_source` (`render` when the job does not declare it) and `input_sha256` when the
+  job carries it
 - `status: "completed"`
 - `processor`: `name`, `sample_rate_hz`, `latency_compensated`,
   `latency_compensation_samples`, `output_peak`, per-ear `channel_levels`;
@@ -352,7 +369,7 @@ Successful metadata includes:
 Failed metadata includes:
 
 - job identity fields
-- resolved input paths
+- resolved input paths, `input_source` and, when present, `input_sha256`
 - `status: "failed"`
 - `output_wav_path: null`
 - `processor.name` and `processing_signature`

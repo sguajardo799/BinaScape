@@ -11,7 +11,7 @@ Esta referencia describe comportamiento observado en productores/validadores, no
 | Experimento YAML | Usuario/configuración | Orchestrator config loader/models/validator; solo modo estático válido |
 | Scene y runtime render JSON | `scene_builder.build_static_manifest`, `matlab_runner` | Orchestrator emite 3.0; MATLAB admite 1.0/2.0/3.0 y normaliza ausencia a 1.0 |
 | Sidecar render JSON | MATLAB `export_render_metadata` | Versión de escena exportada; flujo actual 3.0 |
-| Jobs Clarity JSONL | `clarity_handoff`, constante 1.0 | Backend consume campos/paths; no valida schema_version del job |
+| Jobs Clarity JSONL | `clarity_handoff` y `pipeline/external_audio` (`degrade-directory`), constante 1.0 | Backend consume campos/paths; no valida schema_version del job |
 | Sidecar degradado JSON | Clarity `SCHEMA_VERSION` 1.0 | Resultado completed/failed; HEAD analyzer admite exactamente 1.0 |
 | Índices JSONL | Pipeline/output_index y muestreo | Contratos de sus campos e identidades; no exigirles versión 3.0 de escenas |
 | `static_plan.json` y `static_run_summary.json` | Orchestrator, versión entera 1 | Compatibilidad del plan y contabilidad actual separadas de entradas acústicas |
@@ -691,6 +691,20 @@ Cada job lleva:
 El sidecar `completed` repite `calibration` (con `level_handling` en MSBG), `outer_middle_ear`, `processing_signature` e `ignored_profile_fields`, y su bloque `processor` registra `name`, latencia compensada en muestras (`latency_compensation_samples`, `latency_compensated`) y `output_peak`. En WHIS registra además versiones y commits de WHIS/GCFB (o `null`), la release de MATLAB, `synth_method`, `processing_sample_rate_hz` y `resampled`. `degradation_applied` incluye, por oído, la `compression_health` pedida y la aplicada y el reparto de la pérdida en componente activa y pasiva. El sidecar `failed` incluye `processor.name` y la firma.
 
 El orquestador acepta un `completed` solo si `processor.name`, `processing_signature` y `calibration.effective_scale_db_spl` coinciden con el job. Si no coinciden, el resultado es inválido y el job se reprocesa.
+
+### Jobs de audio externo (`degrade-directory`)
+
+Los jobs planificados desde un directorio de audio que no produjo un render usan el mismo contrato, con estas diferencias:
+
+- `input_render_metadata_path` es `null`. El backend solo verifica el sidecar de render cuando el job declara una ruta; un job de render con una ruta inexistente sigue fallando.
+- `input_source: external_audio` y `output_type: external_audio`. El envío exige ambos: una línea `external_audio` sin ese `input_source` se bloquea como cualquier `output_type` no elegible. La restricción a HRTF binaural sigue aplicándose a los jobs de render.
+- `input_sha256`: SHA-256 del WAV de entrada calculado por el orquestador al planificar. El backend no lo recalcula; lo copia en el sidecar.
+- `variant_id` es la ruta relativa a `input_dir` sin extensión (puede contener `/`) y `scene_id` su carpeta. Los paths de salida son `<output_dir>/degraded/{processor}/{hearing_profile_id}/{variant_id}.wav` y su `.json`.
+- `calibration` siempre es `presentation_level`; la configuración rechaza `fixed_scale` y la calibración por defecto.
+
+Todo sidecar, de render o externo, completado o fallido, incluye `input_source` (`render` cuando el job no lo declara) e `input_sha256` cuando el job lo trae. Para un `completed` externo, el orquestador no exige metadata de render; exige en su lugar que el sidecar repita el mismo `input_source` e `input_sha256` que el job. Por eso, un archivo de entrada modificado invalida su resultado anterior y se reprocesa.
+
+La planificación aplica las reglas de formato de cada backend y omite (`skipped`) en vez de enviar: MSBG acepta contenedor `WAV` estéreo a 44100 Hz; WHIS acepta `WAV` o `WAVEX` estéreo a 44100 o 48000 Hz.
 
 Errores de procesamiento/perfil capturados escriben metadata failed y permiten continuar; un lote con fallos sale 1. JSONL malformado, campos estructurales ausentes o problemas al preparar/escribir paths pueden abortar fuera de esa recuperación. No prometer tolerancia universal.
 
