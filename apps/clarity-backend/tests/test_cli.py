@@ -36,6 +36,7 @@ def test_run_manifest_writes_success_metadata_with_resolved_profile(tmp_path: Pa
         "hearing_profiles_path": hearing_profiles_path.resolve().as_posix(),
         "input_wav_path": input_wav_path.resolve().as_posix(),
         "input_render_metadata_path": render_metadata_path.resolve().as_posix(),
+        "input_source": "render",
         "output_wav_path": Path(job["expected_output_wav_path"]).resolve().as_posix(),
         "status": "completed",
         "processor": {
@@ -192,6 +193,7 @@ def test_run_manifest_writes_failure_metadata_for_missing_input(tmp_path: Path, 
         "hearing_profiles_path": hearing_profiles_path.resolve().as_posix(),
         "input_wav_path": input_wav_path.resolve().as_posix(),
         "input_render_metadata_path": render_metadata_path.resolve().as_posix(),
+        "input_source": "render",
         "output_wav_path": None,
         "status": "failed",
         "processor": {"name": "msbg"},
@@ -614,3 +616,54 @@ def _write_stereo_wav(path: Path) -> None:
     time = np.linspace(0, 0.01, int(sample_rate * 0.01), endpoint=False)
     audio = np.column_stack((0.1 * np.sin(2 * np.pi * 440 * time), 0.1 * np.sin(2 * np.pi * 660 * time)))
     sf.write(path, audio, sample_rate, format="WAV", subtype="PCM_16")
+
+
+def _external_job(tmp_path: Path, input_wav_path: Path, hearing_profiles_path: Path) -> dict[str, object]:
+    job = _build_job(tmp_path, input_wav_path, tmp_path / "unused.json", hearing_profiles_path,
+                     output_dir=tmp_path / "degraded" / "msbg" / "mild_loss" / "s1", output_wav_name="utt.wav",
+                     output_metadata_name="utt.json")
+    del job["input_render_metadata_path"]
+    job.update({"output_type": "external_audio", "input_source": "external_audio", "input_sha256": "c" * 64})
+    return job
+
+
+@pytest.mark.parametrize("render_metadata", ["absent", "null"])
+def test_external_audio_job_completes_without_render_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, render_metadata: str,
+) -> None:
+    input_wav_path = tmp_path / "input.wav"
+    hearing_profiles_path = tmp_path / "hearing_profiles.yaml"
+    _write_stereo_wav(input_wav_path)
+    hearing_profiles_path.write_text(_hearing_profiles_yaml(), encoding="utf-8")
+    monkeypatch.setattr(msbg, "process_wav", _fake_process_wav)
+    job = _external_job(tmp_path, input_wav_path, hearing_profiles_path)
+    if render_metadata == "null":
+        job["input_render_metadata_path"] = None
+    manifest_path = tmp_path / "clarity_jobs.jsonl"
+    manifest_path.write_text(json.dumps(job), encoding="utf-8")
+
+    run_manifest(manifest_path)
+
+    metadata = _read_json(Path(job["expected_output_metadata_path"]))
+    assert metadata["status"] == "completed"
+    assert metadata["input_render_metadata_path"] is None
+    assert metadata["input_source"] == "external_audio"
+    assert metadata["input_sha256"] == "c" * 64
+
+
+def test_external_audio_job_failure_keeps_input_provenance(tmp_path: Path) -> None:
+    hearing_profiles_path = tmp_path / "hearing_profiles.yaml"
+    hearing_profiles_path.write_text(_hearing_profiles_yaml(), encoding="utf-8")
+    job = _external_job(tmp_path, tmp_path / "missing.wav", hearing_profiles_path)
+    manifest_path = tmp_path / "clarity_jobs.jsonl"
+    manifest_path.write_text(json.dumps(job), encoding="utf-8")
+
+    with pytest.raises(SystemExit):
+        run_manifest(manifest_path)
+
+    metadata = _read_json(Path(job["expected_output_metadata_path"]))
+    assert metadata["status"] == "failed"
+    assert metadata["error"]["type"] == "FileNotFoundError"
+    assert metadata["input_render_metadata_path"] is None
+    assert metadata["input_source"] == "external_audio"
+    assert metadata["input_sha256"] == "c" * 64

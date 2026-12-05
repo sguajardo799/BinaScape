@@ -12,7 +12,7 @@ from .models import (
     AudioFolderNoiseStrategyConfig,
     CircularArrayOutputConfig,
     ClarityRunnerConfig,
-    HearingDegradationConfig,
+    HearingProcessingConfig,
     LShapeGeometryConfig,
     ReceiverOutputConfig,
     RoomShapeConfig,
@@ -740,7 +740,7 @@ def _validate_clarity_runner(errors: list[str], runner: ClarityRunnerConfig) -> 
             )
 
 
-def _validate_hearing_processors(errors: list[str], hearing: HearingDegradationConfig) -> None:
+def _validate_hearing_processors(errors: list[str], hearing: HearingProcessingConfig) -> None:
     uses_whis = "whis" in hearing.processors
     calibration = hearing.calibration
     if calibration is None:

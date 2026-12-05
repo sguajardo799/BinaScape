@@ -11,6 +11,7 @@ from clarity_backend.progress import ClarityProgress, JobCallback, JobEvent
 
 
 SCHEMA_VERSION = "1.0"
+DEFAULT_INPUT_SOURCE = "render"
 
 
 def main() -> None:
@@ -116,16 +117,12 @@ def _process_job(job: dict) -> bool:
 
     try:
         input_wav_path = Path(job["input_wav_path"]).resolve()
-        input_render_metadata_path = Path(job["input_render_metadata_path"]).resolve()
         hearing_profiles_path = Path(job["hearing_profiles_path"]).resolve()
 
         if not input_wav_path.is_file():
             raise FileNotFoundError(f"No existe el WAV de entrada para {job['job_id']}: {input_wav_path}")
 
-        if not input_render_metadata_path.is_file():
-            raise FileNotFoundError(
-                f"No existe el metadata de render de entrada para {job['job_id']}: {input_render_metadata_path}"
-            )
+        check_render_metadata(job)
 
         if job["processor"] != "msbg":
             raise ValueError(f"Procesador no soportado en la ruta MSBG: {job['processor']}")
@@ -169,8 +166,7 @@ def write_completed_result(
         {
             **_job_identity_payload(job),
             "hearing_profiles_path": Path(job["hearing_profiles_path"]).resolve().as_posix(),
-            "input_wav_path": Path(job["input_wav_path"]).resolve().as_posix(),
-            "input_render_metadata_path": Path(job["input_render_metadata_path"]).resolve().as_posix(),
+            **_input_payload(job),
             "output_wav_path": Path(job["expected_output_wav_path"]).resolve().as_posix(),
             "status": "completed",
             "processor": processor_metadata,
@@ -191,8 +187,7 @@ def write_failed_result(job: dict, error_type: str, message: str) -> None:
         {
             **_job_identity_payload(job),
             "hearing_profiles_path": Path(job["hearing_profiles_path"]).resolve().as_posix(),
-            "input_wav_path": Path(job["input_wav_path"]).resolve().as_posix(),
-            "input_render_metadata_path": Path(job["input_render_metadata_path"]).resolve().as_posix(),
+            **_input_payload(job),
             "output_wav_path": None,
             "status": "failed",
             "processor": {"name": job.get("processor")},
@@ -203,6 +198,32 @@ def write_failed_result(job: dict, error_type: str, message: str) -> None:
             },
         },
     )
+
+
+def render_metadata_path(job: dict) -> Path | None:
+    """The render sidecar of the job, or None for inputs no render produced (external audio)."""
+    raw = job.get("input_render_metadata_path")
+    return None if raw is None else Path(raw).resolve()
+
+
+def check_render_metadata(job: dict) -> None:
+    """A declared render sidecar must exist; jobs without one (null or absent) are not checked."""
+    path = render_metadata_path(job)
+    if path is not None and not path.is_file():
+        raise FileNotFoundError(f"No existe el metadata de render de entrada para {job['job_id']}: {path}")
+
+
+def _input_payload(job: dict) -> dict[str, object]:
+    """Input provenance of a sidecar: paths, source (render by default) and the planned content hash."""
+    metadata_path = render_metadata_path(job)
+    payload: dict[str, object] = {
+        "input_wav_path": Path(job["input_wav_path"]).resolve().as_posix(),
+        "input_render_metadata_path": metadata_path.as_posix() if metadata_path is not None else None,
+        "input_source": str(job.get("input_source") or DEFAULT_INPUT_SOURCE),
+    }
+    if job.get("input_sha256") is not None:
+        payload["input_sha256"] = str(job["input_sha256"])
+    return payload
 
 
 def _job_effective_scale(job: dict) -> float:

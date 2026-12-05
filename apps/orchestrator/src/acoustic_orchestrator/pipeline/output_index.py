@@ -19,6 +19,9 @@ from acoustic_orchestrator.pipeline.render_attempt import read_json_object
 from acoustic_orchestrator.pipeline.render_history import RenderHistory, history_root, load_render_history, resume_evidence
 
 
+# input_source of jobs planned from a directory of audio that no render produced.
+EXTERNAL_AUDIO_SOURCE = "external_audio"
+
 _INDEX_LOCKS_GUARD = threading.Lock()
 _INDEX_LOCKS: dict[Path, threading.Lock] = {}
 _INDEX_REPLACE_ATTEMPTS = 10
@@ -103,7 +106,8 @@ class ClarityJobManifestRecord(TypedDict):
     hearing_profiles_path: str
     backend_invocation: ClarityBackendInvocationRecord
     input_wav_path: str
-    input_render_metadata_path: str
+    # None for external audio jobs, which have no render sidecar.
+    input_render_metadata_path: str | None
     output_dir: str
     expected_output_wav_path: str
     expected_output_metadata_path: str
@@ -112,6 +116,9 @@ class ClarityJobManifestRecord(TypedDict):
     outer_middle_ear: str
     processor_config: dict[str, Any]
     processing_signature: dict[str, Any]
+    # Only external audio jobs carry these; render jobs keep their previous contract.
+    input_source: NotRequired[str]
+    input_sha256: NotRequired[str]
 
 
 class ClarityObservedOutputsRecord(TypedDict):
@@ -147,7 +154,7 @@ class ClarityRecord(TypedDict):
     runnable: bool
     manifest_path: str
     input_wav_path: str
-    input_render_metadata_path: str
+    input_render_metadata_path: str | None
     hearing_profiles_path: str
     backend_invocation: ClarityBackendInvocationRecord
     output_dir: str
@@ -157,6 +164,8 @@ class ClarityRecord(TypedDict):
     observed_outputs: ClarityObservedOutputsRecord
     validation: ValidationRecord
     updated_at: str
+    input_source: NotRequired[str]
+    input_sha256: NotRequired[str]
 
 
 def load_variant_index(index_path: Path) -> dict[str, VariantRecord]:
@@ -375,7 +384,7 @@ def build_clarity_record(
     validation_issues: list[str] | None = None,
 ) -> ClarityRecord:
     observed_outputs = _observe_clarity_outputs(job)
-    return {
+    record: ClarityRecord = {
         "run_id": job["run_id"],
         "job_id": job["job_id"],
         "variant_id": job["variant_id"],
@@ -400,6 +409,11 @@ def build_clarity_record(
         "validation": {"ok": not (validation_issues or []), "issues": list(validation_issues or [])},
         "updated_at": _now_isoformat(),
     }
+    if "input_source" in job:
+        record["input_source"] = job["input_source"]
+    if "input_sha256" in job:
+        record["input_sha256"] = job["input_sha256"]
+    return record
 
 
 def inspect_clarity_record(
@@ -545,7 +559,7 @@ def _normalize_clarity_record(record: dict[str, Any]) -> ClarityRecord:
     validation = cast(ValidationRecord | None, record.get("validation")) or {"ok": True, "issues": []}
     backend_command = record.get("backend_command")
 
-    return {
+    normalized: ClarityRecord = {
         "run_id": cast(str, record.get("run_id", "")),
         "job_id": cast(str, record["job_id"]),
         "variant_id": cast(str, record["variant_id"]),
@@ -560,7 +574,7 @@ def _normalize_clarity_record(record: dict[str, Any]) -> ClarityRecord:
         "runnable": bool(record.get("runnable", True)),
         "manifest_path": cast(str, record["manifest_path"]),
         "input_wav_path": cast(str, record["input_wav_path"]),
-        "input_render_metadata_path": cast(str, record.get("input_render_metadata_path") or ""),
+        "input_render_metadata_path": _load_render_metadata_path(record),
         "hearing_profiles_path": cast(str, record["hearing_profiles_path"]),
         "backend_invocation": {
             "mode": str(_as_dict(record.get("backend_invocation")).get("mode", "direct")),
@@ -579,6 +593,13 @@ def _normalize_clarity_record(record: dict[str, Any]) -> ClarityRecord:
         },
         "updated_at": cast(str, record.get("updated_at", _now_isoformat())),
     }
+    input_source = _pick_string(record.get("input_source"))
+    if input_source is not None:
+        normalized["input_source"] = input_source
+    input_sha256 = _pick_string(record.get("input_sha256"))
+    if input_sha256 is not None:
+        normalized["input_sha256"] = input_sha256
+    return normalized
 
 
 def _observe_outputs(variant_paths: RenderVariantPaths) -> ObservedOutputsRecord:
@@ -780,9 +801,10 @@ def _validate_clarity_result(
     result_metadata: dict[str, Any] | None,
 ) -> list[str]:
     issues: list[str] = []
+    external = is_external_audio_job(job)
     if not job["hearing_profile_id"].strip():
         issues.append("hearing_profile_id_missing")
-    if not job["input_render_metadata_path"].strip():
+    if not external and not (job["input_render_metadata_path"] or "").strip():
         issues.append("input_render_metadata_path_missing")
     if not observed_outputs["expected_output_metadata"]:
         issues.append(f"expected_output_metadata_missing: {job['expected_output_metadata_path']}")
@@ -799,13 +821,18 @@ def _validate_clarity_result(
     issues.extend(_validate_matching_field(result_metadata, "output_type", job["output_type"]))
     issues.extend(_validate_matching_field(result_metadata, "hearing_profile_id", job["hearing_profile_id"]))
     issues.extend(_validate_matching_field(result_metadata, "input_wav_path", job["input_wav_path"]))
-    issues.extend(
-        _validate_matching_field(
-            result_metadata,
-            "input_render_metadata_path",
-            job["input_render_metadata_path"],
+    if external:
+        # External audio has no render sidecar; its identity is the source and content hash instead.
+        issues.extend(_validate_matching_field(result_metadata, "input_source", EXTERNAL_AUDIO_SOURCE))
+        issues.extend(_validate_matching_field(result_metadata, "input_sha256", job.get("input_sha256", "")))
+    else:
+        issues.extend(
+            _validate_matching_field(
+                result_metadata,
+                "input_render_metadata_path",
+                job["input_render_metadata_path"] or "",
+            )
         )
-    )
 
     result_status = _pick_string(result_metadata.get("status"))
     if result_status is None:
@@ -941,6 +968,17 @@ def _validate_required_string(payload: dict[str, Any], field_name: str, *, prefi
     if value is None:
         return [f"{prefix}_{field_name}_missing"]
     return []
+
+
+def is_external_audio_job(job: ClarityJobManifestRecord) -> bool:
+    return job.get("input_source") == EXTERNAL_AUDIO_SOURCE
+
+
+def _load_render_metadata_path(record: dict[str, Any]) -> str | None:
+    # External audio records store null; legacy render records may lack the field.
+    if record.get("input_source") == EXTERNAL_AUDIO_SOURCE:
+        return _pick_string(record.get("input_render_metadata_path"))
+    return cast(str, record.get("input_render_metadata_path") or "")
 
 
 def _validate_matching_field(payload: dict[str, Any], field_name: str, expected_value: str) -> list[str]:

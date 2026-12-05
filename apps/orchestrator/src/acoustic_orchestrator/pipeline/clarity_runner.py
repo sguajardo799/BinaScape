@@ -8,6 +8,7 @@ from typing import Literal, TypedDict
 
 from acoustic_orchestrator.config.models import ClarityRunnerConfig
 from acoustic_orchestrator.pipeline.clarity_eligibility import is_clarity_output_eligible
+from acoustic_orchestrator.pipeline.output_index import EXTERNAL_AUDIO_SOURCE
 from acoustic_orchestrator.pipeline.progress import ProgressReporter
 
 
@@ -89,7 +90,7 @@ def submit_clarity_manifest(
             for line in lines:
                 job = json.loads(line)
                 output_type = job.get("output_type") if isinstance(job, dict) else None
-                if not isinstance(output_type, str) or not is_clarity_output_eligible(output_type):
+                if not isinstance(output_type, str) or not _is_submittable_output(job, output_type):
                     blocked_message = f"Clarity rechaza output_type no elegible: {output_type}"
                     break
                 if job.get("processor") == "whis":
@@ -144,6 +145,13 @@ def submit_clarity_manifest(
         "message": "Backend de Clarity enviado correctamente",
         "blocked_jobs": blocked_jobs,
     }
+
+
+def _is_submittable_output(job: dict, output_type: str) -> bool:
+    """Render jobs stay HRTF-only; external audio jobs are admitted only with their declared source."""
+    if output_type == EXTERNAL_AUDIO_SOURCE:
+        return job.get("input_source") == EXTERNAL_AUDIO_SOURCE
+    return is_clarity_output_eligible(output_type)
 
 
 def _validate_submission_environment(runner: ClarityRunnerConfig) -> str | None:

@@ -238,3 +238,35 @@ def test_manifest_with_only_blocked_whis_jobs_is_not_submitted(tmp_path: Path, m
 
     assert result["status"] == "blocked" and not calls
     assert "WHIS/WHISv302" in result["message"]
+
+
+def test_external_audio_job_is_submitted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    manifest = tmp_path / "jobs.jsonl"
+    manifest.write_text(json.dumps({
+        "job_id": "clarity__s1/a__p__msbg", "output_type": "external_audio", "input_source": "external_audio",
+        "processor": "msbg", "processor_config": {"level_handling": "true_level"},
+    }) + "\n", encoding="utf-8")
+    runner, calls = _direct_runner(monkeypatch)
+
+    result = submit_clarity_manifest(runner, manifest)
+
+    assert result["status"] == "submitted"
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("input_source", [None, "render"])
+def test_external_output_type_without_external_source_is_blocked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, input_source: str | None,
+) -> None:
+    job = {"job_id": "clarity__a__p__msbg", "output_type": "external_audio", "processor": "msbg"}
+    if input_source is not None:
+        job["input_source"] = input_source
+    manifest = tmp_path / "jobs.jsonl"
+    manifest.write_text(json.dumps(job) + "\n", encoding="utf-8")
+    runner, calls = _direct_runner(monkeypatch)
+
+    result = submit_clarity_manifest(runner, manifest)
+
+    assert result["status"] == "blocked"
+    assert "no elegible" in result["message"]
+    assert calls == []

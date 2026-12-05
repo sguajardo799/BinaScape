@@ -667,3 +667,45 @@ def test_whis_jobs_withheld_by_preflight_are_blocked_while_msbg_runs(tmp_path: P
             assert record["validation"]["issues"] == ["WHIS no disponible: falta GCFBv234"]
         else:
             assert record["status"] != "blocked" and record["attempted"] is True
+
+
+def test_render_job_signature_and_processor_config_are_unchanged_by_refactor(tmp_path: Path) -> None:
+    """Regression: decoupling the builders from AppConfig keeps render jobs byte-identical."""
+    (tmp_path / "default").mkdir()
+    (tmp_path / "whis").mkdir()
+    default_config = load_config(_write_config(tmp_path / "default"))
+    default_layout = resolve_artifact_layout(default_config.outputs, default_config.experiment.experiment_id)
+    msbg_job = build_clarity_job_record(
+        config=default_config, layout=default_layout,
+        variant_record=_completed_variant_record(default_layout), hearing_profile_id="mild_loss",
+    )
+    assert msbg_job["processor_config"] == {"level_handling": "true_level"}
+    assert json.dumps(msbg_job["processing_signature"], sort_keys=True) == json.dumps({
+        "calibration": {"configured": {"digital_rms1_spl_db": 90.0}, "is_default": True, "mode": "fixed_scale"},
+        "msbg": {"level_handling": "true_level"},
+        "outer_middle_ear": "free_field",
+        "processor": "msbg",
+        "random_seed": None,
+    }, sort_keys=True)
+
+    whis_config = load_config(_write_config(tmp_path / "whis", hearing_extra=WHIS_HEARING))
+    whis_layout = resolve_artifact_layout(whis_config.outputs, whis_config.experiment.experiment_id)
+    whis_job = build_clarity_job_record(
+        config=whis_config, layout=whis_layout, variant_record=_completed_variant_record(whis_layout),
+        hearing_profile_id="mild_loss", processor="whis",
+    )
+    assert whis_job["processor_config"] == {
+        "install_root": (tmp_path / "whis" / "whis").resolve().as_posix(),
+        "matlab_executable": "matlab",
+        "synth_method": "dtvf",
+    }
+    assert whis_job["processing_signature"] == {
+        "calibration": {
+            "configured": {"presentation_level_range_db_spl": [55.0, 80.0]}, "is_default": False,
+            "mode": "presentation_level",
+        },
+        "outer_middle_ear": "itu",
+        "processor": "whis",
+        "random_seed": 1,
+        "whis": {"synth_method": "dtvf"},
+    }

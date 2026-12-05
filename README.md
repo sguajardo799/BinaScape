@@ -2,8 +2,9 @@
 
 Monorepo for static binaural acoustic dataset generation and metadata analysis.
 The orchestrator samples scenes and invokes MATLAB/RAVEN; optional Clarity MSBG
-processing produces hearing-loss variants. Output Analyzer inspects the metadata
-of an existing run independently of generation.
+processing produces hearing-loss variants. The same hearing processors (MSBG and
+WHIS) can also be applied to a directory of existing audio that no render produced.
+Output Analyzer inspects the metadata of an existing run independently of generation.
 
 This documentation audits `develop@05f9b27` and the current derived checkout
 `update-fix-output-analyzer@1a3b1c1`. The analyzer has additional capabilities in
@@ -14,7 +15,7 @@ Static rendering is supported. Dynamic MATLAB entrypoints remain placeholders.
 
 | Application | Responsibility | Guide |
 |---|---|---|
-| `apps/orchestrator` | Experiment YAML, scene sampling, manifests, render coordination, optional Clarity handoff | [Orchestrator](apps/orchestrator/README.md) |
+| `apps/orchestrator` | Experiment YAML, scene sampling, manifests, render coordination, optional Clarity handoff, hearing loss for external audio directories | [Orchestrator](apps/orchestrator/README.md) |
 | `apps/matlab` | Static RAVEN/ITA rendering, WAV and render sidecars | [MATLAB](apps/matlab/README.md) |
 | `apps/clarity-backend` | Explicit JSONL jobs, hearing profiles and Clarity/MSBG processing | [Clarity](apps/clarity-backend/README.md) |
 | `apps/output-analyzer` | Optional post-run metadata analysis, HTML/SVG reports and JSON/JSONL/CSV exports | [Output Analyzer](apps/output-analyzer/README.md) |
@@ -58,6 +59,26 @@ uv run --project apps/orchestrator acoustic-orchestrator clarity-handoff configs
 uv run --project apps/orchestrator acoustic-orchestrator clarity-handoff configs/experiments/static_example.yml --submit
 ```
 
+Apply hearing loss to a directory of audio that was not rendered by RAVEN or
+Pyroomacoustics (recordings, public corpora, listening-test stimuli):
+
+```sh
+uv run --project apps/orchestrator acoustic-orchestrator degrade-directory apps/orchestrator/examples/example_config_external_audio.yml --submit
+```
+
+The command walks `input_dir` and its subfolders (`recursive: false` reads only the
+first level) and mirrors that tree under
+`<output_dir>/degraded/<processor>/<hearing_profile_id>/`. Calibration is mandatory:
+`presentation_level` (per-file K, for independent files) or `fixed_scale` (one K for
+every file, keeping the level differences of sets mixed at a common scale). Files a
+processor cannot use (not stereo, unsupported sample rate or container, silent under
+`presentation_level`) are skipped with a reason instead of being converted.
+Completed files are reused while their content and processing settings are unchanged.
+See [degrade-directory](apps/orchestrator/README.md#degrade-directory-external-audio).
+
+On Windows with Smart App Control, replace the `acoustic-orchestrator` launcher with
+`python -m acoustic_orchestrator`.
+
 Analyze an existing run, substituting its actual directory:
 
 ```sh
@@ -73,7 +94,8 @@ renderer. Its default output directory is `<run-dir>/analysis`.
 [fixed-position example](configs/experiments/speech_fixed_position_e2e.yml)
 illustrate root-first execution. [Hearing catalogs](configs/hearing/hearing_profiles.yaml)
 and [example profile](configs/hearing/example_profile.yaml) supply hearing-loss
-settings. [Orchestrator examples](apps/orchestrator/examples/) and
+settings. [External audio example](apps/orchestrator/examples/example_config_external_audio.yml)
+configures `degrade-directory`. [Orchestrator examples](apps/orchestrator/examples/) and
 [MATLAB examples](apps/matlab/example/) support local development.
 
 These are examples with environment-dependent asset paths. The implementation
