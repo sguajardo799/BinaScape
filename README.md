@@ -68,9 +68,11 @@ uv run --project apps/orchestrator acoustic-orchestrator degrade-directory apps/
 
 The command walks `input_dir` and its subfolders (`recursive: false` reads only the
 first level) and mirrors that tree under
-`<output_dir>/degraded/<processor>/<hearing_profile_id>/`. Calibration must be
-`presentation_level`. Files a processor cannot use (not stereo, unsupported sample
-rate or container, silent) are skipped with a reason instead of being converted.
+`<output_dir>/degraded/<processor>/<hearing_profile_id>/`. Calibration is mandatory:
+`presentation_level` (per-file K, for independent files) or `fixed_scale` (one K for
+every file, keeping the level differences of sets mixed at a common scale). Files a
+processor cannot use (not stereo, unsupported sample rate or container, silent under
+`presentation_level`) are skipped with a reason instead of being converted.
 Completed files are reused while their content and processing settings are unchanged.
 See [degrade-directory](apps/orchestrator/README.md#degrade-directory-external-audio).
 

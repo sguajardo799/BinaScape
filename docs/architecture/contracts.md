@@ -700,7 +700,7 @@ Los jobs planificados desde un directorio de audio que no produjo un render usan
 - `input_source: external_audio` y `output_type: external_audio`. El envío exige ambos: una línea `external_audio` sin ese `input_source` se bloquea como cualquier `output_type` no elegible. La restricción a HRTF binaural sigue aplicándose a los jobs de render.
 - `input_sha256`: SHA-256 del WAV de entrada calculado por el orquestador al planificar. El backend no lo recalcula; lo copia en el sidecar.
 - `variant_id` es la ruta relativa a `input_dir` sin extensión (puede contener `/`) y `scene_id` su carpeta. Los paths de salida son `<output_dir>/degraded/{processor}/{hearing_profile_id}/{variant_id}.wav` y su `.json`.
-- `calibration` siempre es `presentation_level`; la configuración rechaza `fixed_scale` y la calibración por defecto.
+- `calibration` es `presentation_level` o `fixed_scale`, siempre explícita: la configuración rechaza un bloque ausente y nunca usa la calibración por defecto. Con `fixed_scale`, `effective_scale_db_spl` es `digital_rms1_spl_db` en todos los jobs y un archivo silencioso se planifica con `status: ok`.
 
 Todo sidecar, de render o externo, completado o fallido, incluye `input_source` (`render` cuando el job no lo declara) e `input_sha256` cuando el job lo trae. Para un `completed` externo, el orquestador no exige metadata de render; exige en su lugar que el sidecar repita el mismo `input_source` e `input_sha256` que el job. Por eso, un archivo de entrada modificado invalida su resultado anterior y se reprocesa.
 

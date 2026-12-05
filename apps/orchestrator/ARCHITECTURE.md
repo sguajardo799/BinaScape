@@ -110,7 +110,7 @@ El backend MATLAB requiere 44100 Hz, ITA Toolbox, RAVEN y assets locales. Su pre
 
 ## Degradación de audio externo
 
-`degrade-directory CONFIG [--submit]` aplica los procesadores a WAV que no produjo un render. No carga `AppConfig`: su YAML tiene `external_audio` y `hearing_degradation`, modelado como `HearingProcessingConfig`, la base de `HearingDegradationConfig` sin `enabled`, `input_targets` ni `output_dir`. La calibración debe ser `presentation_level`.
+`degrade-directory CONFIG [--submit]` aplica los procesadores a WAV que no produjo un render. No carga `AppConfig`: su YAML tiene `external_audio` y `hearing_degradation`, modelado como `HearingProcessingConfig`, la base de `HearingDegradationConfig` sin `enabled`, `input_targets` ni `output_dir`. La calibración es obligatoria y explícita: `presentation_level` (K por archivo) o `fixed_scale` (K común, que conserva las diferencias de nivel entre archivos).
 
 `pipeline/external_audio.py` recorre `input_dir` (recursivo por defecto, sin seguir enlaces simbólicos ni *junctions*), identifica cada archivo por su ruta relativa (`variant_id` sin extensión, `scene_id` su carpeta, `output_type: external_audio`) e inspecciona cada archivo una sola vez: encabezado, K con `compute_render_calibration` y SHA-256. Los jobs incompatibles con un procesador quedan `skipped` con su motivo. Los demás siguen el contrato de jobs Clarity con `input_render_metadata_path: null`, `input_source: external_audio` e `input_sha256`, y reutilizan `build_processor_config`, `build_processing_signature`, el runner y la validación de sidecars de `output_index`. Esa validación exige, para estos jobs, el mismo `input_source` e `input_sha256` en vez de metadata de render.
 

@@ -17,10 +17,12 @@ Para cada render, el orquestador calcula una escala K, los dB SPL que correspond
 `k_play_db_c` son los dB SPL que produce RMS digital 1,0 en el canal c de la cadena real: interfaz, amplificador, audífonos y punto de medición.
 
 1. Fije el volumen de la interfaz y del amplificador y no lo cambie durante la sesión.
-2. Monte los audífonos en un acoplador u oído artificial (por ejemplo, un simulador IEC 60318-4) o en un simulador de cabeza.
+2. Monte los audífonos en un acoplador u oído artificial o en un simulador de cabeza. Para audífonos circumaurales (por ejemplo, HD600 o HD650) use un acoplador IEC 60318-1 o un simulador de cabeza; el IEC 60318-4 corresponde a auriculares de inserción.
 3. Reproduzca por cada canal un tono de 1 kHz a −26 dBFS RMS (amplitud de pico `10^(−26/20)·√2`). Es la misma convención del tono de calibración de WHIS.
-4. Mida el nivel `L` en dB SPL y calcule `k_play_db = L + 26`. Por ejemplo, si el tono mide 74,0 dB SPL a la izquierda y 72,0 a la derecha, entonces `k_play_db` vale 100,0 y 98,0.
+4. Mida el nivel `L` como Leq en dB SPL con ponderación Z (sin ponderación en frecuencia) y calcule `k_play_db = L + 26`. Por ejemplo, si el tono mide 74,0 dB SPL a la izquierda y 72,0 a la derecha, entonces `k_play_db` vale 100,0 y 98,0.
 5. Repita la medición si cambia el volumen, la interfaz, los audífonos o su colocación.
+
+Si se necesita un único valor para ambos canales, como el `digital_rms1_spl_db` de `fixed_scale` (§4), use el promedio de los dos `k_play_db` cuando difieren en no más de 1 dB. Si difieren más, corrija la colocación o el balance de la cadena y vuelva a medir: un solo K no representa una cadena desequilibrada.
 
 Escriba el resultado en un archivo como [`apps/orchestrator/examples/playback_calibration.yaml`](../../apps/orchestrator/examples/playback_calibration.yaml). `max_spl_db` es el nivel máximo que ningún canal de ninguna versión debe superar:
 
@@ -67,7 +69,7 @@ hearing_degradation:
 ```
 
 - **Cómo elegir P:** debe ser audible para el oyente IH (bien por encima de sus umbrales en las bandas del habla) y quedar bajo `max_spl_db` en ambos oídos, incluso con la ILD del render. El SPL estimado de cada oído está en `level_calibration.jsonl` (`channels.<oído>.leq_db_spl`).
-- **`fixed_scale`:** sirve solo si se quiere conservar la ganancia relativa entre renders. Con este modo, el limitador de pico del render puede alterar la escala.
+- **`fixed_scale`:** úselo en lugar de `presentation_level` cuando la relación de nivel entre estímulos es parte del diseño, por ejemplo, estímulos mezclados con una ganancia común y SNR controlada: `presentation_level` igualaría su nivel total y borraría esas diferencias. K es `digital_rms1_spl_db`, el mismo para todos; con estímulos ya mezclados a escala común, conviene `digital_rms1_spl_db = k_play_db` (§2). En renders, el limitador de pico del render puede alterar la escala relativa.
 - **Medida de nivel:** P es el Leq del archivo completo (`rms_unweighted_full_file`), así que incluye silencios y la cola de reverberación. No es el nivel de habla activa.
 
 ## 5. Perfiles por participante y salud de compresión
@@ -131,7 +133,10 @@ La exportación escribe float32 en `output_audio/presentation/<playback_id>/`:
 
 Cada WAV va acompañado de un JSON con K, `k_play_db`, la ganancia y el SPL estimado por oído. Si alguna versión de un render superaría `max_spl_db` o recortaría, ese render no se exporta (`exceeds_max_spl` o `would_clip` en `export_summary.json`). Baje P o el volumen de reproducción y vuelva a medir `k_play_db`.
 
-Si los estímulos son grabaciones u otro audio que no salió de un render, degrádelos con `degrade-directory` en vez de `clarity-handoff` (ver la [guía del comando](../../apps/orchestrator/README.md#degrade-directory-external-audio)). Use `calibration.mode: presentation_level` con el nivel de escucha deseado, que es obligatorio en ese modo, y la misma `outer_middle_ear` y los mismos perfiles. `export-presentation` no lee esas salidas: aplique a mano a la versión original y a sus degradadas la misma ganancia por canal `K − k_play_db`, tomando K de `<output_dir>/metadata/level_calibration.jsonl` o del sidecar.
+Si los estímulos son grabaciones u otro audio que no salió de un render, degrádelos con `degrade-directory` en vez de `clarity-handoff` (ver la [guía del comando](../../apps/orchestrator/README.md#degrade-directory-external-audio)). La calibración es obligatoria en ese comando; use la misma `outer_middle_ear` y los mismos perfiles. `export-presentation` no lee esas salidas:
+
+- Con estímulos ya mezclados a escala común (por ejemplo, habla en ruido con SNR controlada), use `calibration.mode: fixed_scale` con `digital_rms1_spl_db = k_play_db` medido en §2. Las salidas se reproducen tal cual por esa misma cadena, sin ganancia adicional, y no hace falta aplicar `K − k_play_db` a mano. Antes de degradar, verifique que el nivel del estímulo de interés (`K` + su nivel digital en dBFS) es el deseado; si no, ajuste el volumen de la cadena y vuelva a medir.
+- Con archivos independientes, use `calibration.mode: presentation_level` con el nivel de escucha deseado y aplique a mano a la versión original y a sus degradadas la misma ganancia por canal `K − k_play_db`, tomando K de `<output_dir>/metadata/level_calibration.jsonl` o del sidecar.
 
 ## 8. Qué escucha cada grupo
 

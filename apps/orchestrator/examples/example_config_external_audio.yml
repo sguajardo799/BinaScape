@@ -18,12 +18,18 @@ external_audio:
 hearing_degradation:
   hearing_profiles_path: ./hearing_profiles.yaml
   processors: [msbg, whis]
-  # Obligatoria y solo presentation_level: el nivel digital de un audio externo no tiene relación
-  # conocida con dB SPL. K se calcula una vez por archivo y lo comparten todos los procesadores.
+  # Obligatoria: el nivel digital de un audio externo no tiene relación conocida con dB SPL.
+  # K se calcula una vez por archivo y lo comparten todos los procesadores.
+  # presentation_level: K por archivo para que cada uno quede al nivel P (archivos independientes).
   calibration:
     mode: presentation_level
     # Alternativa: presentation_level_db_spl: 65
     presentation_level_range_db_spl: [55, 80]
+  # Alternativa para conjuntos mezclados con una ganancia común (por ejemplo, SNR controlada):
+  # K único, medido en la cadena de reproducción (k_play_db), que conserva las diferencias de nivel.
+  #   calibration:
+  #     mode: fixed_scale
+  #     digital_rms1_spl_db: 96.5
   outer_middle_ear: itu
   msbg:
     level_handling: true_level

@@ -119,9 +119,9 @@ Horas de cómputo ≈ horas de audio × perfiles × (1,1 + 2,6) para `[msbg, whi
 
 Para sumar al dataset grabaciones binaurales u otros corpus estéreo, use `degrade-directory` (ver la [guía del comando](../../apps/orchestrator/README.md#degrade-directory-external-audio)). Recorre el directorio de entrada y todas sus subcarpetas, y replica esa estructura en `<output_dir>/degraded/<procesador>/<perfil>/`.
 
-- La calibración es la misma de este documento y es obligatoria: `presentation_level` con rango y `external_audio.random_seed` fija. P se sortea por archivo con la ruta relativa sin extensión como `variant_id`, así que es reproducible mientras no se renombren los archivos.
+- La calibración es obligatoria. Para un dataset, use la de este documento: `presentation_level` con rango y `external_audio.random_seed` fija. P se sortea por archivo con la ruta relativa sin extensión como `variant_id`, así que es reproducible mientras no se renombren los archivos. `fixed_scale` también se acepta, pero solo conviene si el corpus ya comparte una escala digital común cuya relación de nivel entre archivos se quiere conservar.
 - K por archivo queda en `<output_dir>/metadata/level_calibration.jsonl` y en cada sidecar. Las secciones 3 y 4 se aplican igual: la versión sin procesar es el WAV original del corpus.
-- Los archivos mono, a otra frecuencia (MSBG: 44,1 kHz; WHIS: 44,1 o 48 kHz) o silenciosos se omiten con su motivo en `external_index.jsonl`, sin convertirse. Conviértalos antes si los necesita.
+- Los archivos mono, a otra frecuencia (MSBG: 44,1 kHz; WHIS: 44,1 o 48 kHz) o silenciosos (con `presentation_level`) se omiten con su motivo en `external_index.jsonl`, sin convertirse. Conviértalos antes si los necesita.
 - La reanudación compara además el SHA-256 de cada archivo: si cambia el contenido de un archivo, solo ese archivo se reprocesa.
 - Para paralelizar, parta el corpus en directorios con `output_dir` distintos y la misma semilla y rango.
 

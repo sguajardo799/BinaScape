@@ -98,13 +98,34 @@ def test_pattern_with_path_is_rejected(tmp_path: Path, pattern: str) -> None:
 def test_missing_calibration_is_rejected(tmp_path: Path) -> None:
     message = _error(tmp_path, hearing_extra="  processors: [msbg]\n")
 
-    assert "hearing_degradation.calibration es obligatorio con mode: presentation_level" in message
+    assert "hearing_degradation.calibration es obligatorio" in message
+    assert "mode: presentation_level" in message
+    assert "mode: fixed_scale" in message
 
 
-def test_fixed_scale_is_rejected(tmp_path: Path) -> None:
-    message = _error(tmp_path, hearing_extra="  calibration: {mode: fixed_scale, digital_rms1_spl_db: 90}\n")
+def test_fixed_scale_is_accepted(tmp_path: Path) -> None:
+    config = load_external_audio_config(
+        write_external_config(tmp_path, hearing_extra="  calibration: {mode: fixed_scale, digital_rms1_spl_db: 96.5}\n")
+    )
 
-    assert "hearing_degradation.calibration.mode" in message
+    calibration = config.hearing_degradation.calibration
+    assert calibration is not None
+    assert calibration.mode == "fixed_scale"
+    assert calibration.digital_rms1_spl_db == 96.5
+
+
+def test_fixed_scale_requires_digital_rms1_spl_db(tmp_path: Path) -> None:
+    message = _error(tmp_path, hearing_extra="  calibration: {mode: fixed_scale}\n")
+
+    assert "hearing_degradation.calibration.digital_rms1_spl_db" in message
+
+
+def test_fixed_scale_rejects_presentation_level_fields(tmp_path: Path) -> None:
+    hearing = "  calibration: {mode: fixed_scale, digital_rms1_spl_db: 96.5, presentation_level_db_spl: 65}\n"
+
+    assert "hearing_degradation.calibration.presentation_level_db_spl no aplica" in _error(
+        tmp_path, hearing_extra=hearing
+    )
 
 
 def test_level_range_requires_random_seed(tmp_path: Path) -> None:

@@ -215,6 +215,56 @@ def test_presentation_level_range_is_reproducible(tmp_path: Path) -> None:
     assert first["random_seed"] == 3
 
 
+FIXED_SCALE = "  calibration: {mode: fixed_scale, digital_rms1_spl_db: 96.5}\n"
+
+
+def test_fixed_scale_keeps_level_differences_between_files(tmp_path: Path) -> None:
+    _wav(tmp_path / "corpus" / "loud.wav", gain=0.1)
+    _wav(tmp_path / "corpus" / "soft.wav", gain=0.01)  # same noise seed (same name length), 20 dB lower
+
+    prepare_external_audio(_config(tmp_path, hearing=FIXED_SCALE + RUNNER))
+
+    calibrations = {job["variant_id"]: job["calibration"] for job in _manifest(tmp_path)}
+    assert {cal["effective_scale_db_spl"] for cal in calibrations.values()} == {96.5}
+    for channel in ("left", "right"):
+        difference = (calibrations["loud"]["channels"][channel]["leq_db_spl"]
+                      - calibrations["soft"]["channels"][channel]["leq_db_spl"])
+        assert difference == pytest.approx(20.0, abs=0.05)
+
+
+def test_fixed_scale_plans_silent_file(tmp_path: Path) -> None:
+    _wav(tmp_path / "corpus" / "quiet.wav", silent=True)
+
+    summary = prepare_external_audio(_config(tmp_path, hearing=FIXED_SCALE + RUNNER))
+
+    (job,) = _manifest(tmp_path)
+    assert job["variant_id"] == "quiet"
+    assert job["calibration"]["status"] == "ok"
+    assert job["calibration"]["effective_scale_db_spl"] == 96.5
+    assert summary["planned_jobs"] == 1 and summary["skipped_jobs"] == 0
+    assert _issues(tmp_path) == {}
+
+
+def test_presentation_level_still_skips_silent_file(tmp_path: Path) -> None:
+    _wav(tmp_path / "corpus" / "quiet.wav", silent=True)
+
+    summary = prepare_external_audio(_config(tmp_path))
+
+    assert _issues(tmp_path) == {"clarity__quiet__mild_loss__msbg": ["calibration_undefined_silent_input"]}
+    assert summary["planned_jobs"] == 0
+
+
+def test_fixed_scale_processing_signature(tmp_path: Path) -> None:
+    _wav(tmp_path / "corpus" / "a.wav")
+
+    prepare_external_audio(_config(tmp_path, hearing=FIXED_SCALE + RUNNER))
+
+    (job,) = _manifest(tmp_path)
+    assert job["processing_signature"]["calibration"] == {
+        "mode": "fixed_scale", "configured": {"digital_rms1_spl_db": 96.5}, "is_default": False,
+    }
+
+
 # --- 5.3 job contract ---------------------------------------------------------------------------
 
 def test_external_job_line_contract(tmp_path: Path) -> None:
@@ -316,6 +366,17 @@ def test_force_rerun_disables_reuse(tmp_path: Path, backend: list[list[dict]]) -
     assert len(backend) == 2 and summary["completed_jobs"] == 1 and summary["resumed_jobs"] == 0
 
 
+def test_switching_to_fixed_scale_reuses_nothing(tmp_path: Path, backend: list[list[dict]]) -> None:
+    _wav(tmp_path / "corpus" / "a.wav")
+    _wav(tmp_path / "corpus" / "b.wav")
+    prepare_external_audio(_config(tmp_path), submit=True)
+
+    summary = prepare_external_audio(_config(tmp_path, hearing=FIXED_SCALE + RUNNER), submit=True)
+
+    assert len(backend) == 2 and sorted(job["variant_id"] for job in backend[1]) == ["a", "b"]
+    assert summary["resumed_jobs"] == 0 and summary["completed_jobs"] == 2
+
+
 def test_new_profile_only_submits_its_jobs(tmp_path: Path, backend: list[list[dict]]) -> None:
     _wav(tmp_path / "corpus" / "a.wav")
     config = _config(tmp_path)
@@ -347,12 +408,12 @@ def test_missing_whis_environment_blocks_whis_and_runs_msbg(tmp_path: Path, back
 # --- 5.5 command line ---------------------------------------------------------------------------
 
 def test_cli_rejects_invalid_config_with_nonzero_exit(tmp_path: Path) -> None:
-    config_path = write_external_config(tmp_path, hearing_extra="  calibration: {mode: fixed_scale, digital_rms1_spl_db: 90}\n")
+    config_path = write_external_config(tmp_path, hearing_extra="  processors: [msbg]\n")
 
     result = CliRunner().invoke(app, ["degrade-directory", str(config_path), "--no-progress"])
 
     assert result.exit_code == 2
-    assert "hearing_degradation.calibration.mode" in result.output
+    assert "hearing_degradation.calibration es obligatorio" in result.output
     assert not (tmp_path / "out").exists()
 
 

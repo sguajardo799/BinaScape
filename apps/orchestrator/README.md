@@ -1244,12 +1244,18 @@ external_audio:
 hearing_degradation:
   hearing_profiles_path: ./hearing_profiles.yaml
   processors: [msbg, whis]
-  # Obligatoria y solo presentation_level: el nivel digital de un audio externo no tiene relación
-  # conocida con dB SPL. K se calcula una vez por archivo y lo comparten todos los procesadores.
+  # Obligatoria: el nivel digital de un audio externo no tiene relación conocida con dB SPL.
+  # K se calcula una vez por archivo y lo comparten todos los procesadores.
+  # presentation_level: K por archivo para que cada uno quede al nivel P (archivos independientes).
   calibration:
     mode: presentation_level
     # Alternativa: presentation_level_db_spl: 65
     presentation_level_range_db_spl: [55, 80]
+  # Alternativa para conjuntos mezclados con una ganancia común (por ejemplo, SNR controlada):
+  # K único, medido en la cadena de reproducción (k_play_db), que conserva las diferencias de nivel.
+  #   calibration:
+  #     mode: fixed_scale
+  #     digital_rms1_spl_db: 96.5
   outer_middle_ear: itu
   msbg:
     level_handling: true_level
@@ -1276,11 +1282,26 @@ hearing_degradation:
 - `hearing_degradation` takes the render block's fields except `enabled`, `input_targets` and
   `output_dir`, which are rejected. Processor, `outer_middle_ear` and catalog rules are the same
   (see [Hearing processors](#hearing-processors)).
-- **Calibration is mandatory and must be `presentation_level`.** The digital level of external
-  audio has no known relation to dB SPL, so `fixed_scale` and the 90 dB default are rejected.
-  K is computed once per file and shared by every profile and processor; with
-  `presentation_level_range_db_spl`, `external_audio.random_seed` is required and P is drawn
-  per file from `(random_seed, variant_id)`.
+- **Calibration is mandatory and explicit.** The digital level of external audio has no known
+  relation to dB SPL, so a missing `calibration` block is rejected and the 90 dB default of the
+  render flow is never used. K is computed once per file and shared by every profile and
+  processor. Two modes are accepted:
+  - `presentation_level`: K = P − 10·log10((ms_L + ms_R)/2) per file, so every file plays at the
+    same level P. Use it for independent files whose digital level has no common meaning, such
+    as corpora from different sources. With `presentation_level_range_db_spl`,
+    `external_audio.random_seed` is required and P is drawn per file from
+    `(random_seed, variant_id)`.
+  - `fixed_scale`: K = `digital_rms1_spl_db`, the same for every file, so level differences
+    between files are kept. Use it for sets mixed with one common gain, whose level relations are
+    part of the design, such as speech-in-noise stimuli at controlled SNRs.
+- **Setting K with `fixed_scale`.** Measure the playback chain and use
+  `digital_rms1_spl_db = k_play_db`: a 1 kHz tone at −26 dBFS RMS measured on an IEC 60318
+  coupler or a head simulator, Z-weighted, gives `k_play_db = L + 26` (see
+  [measuring the playback chain](../../docs/guides/calibration-simulator-validation.md#2-medir-la-cadena-de-reproducción-k_play_db)).
+  Average the channels if they differ by ≤ 1 dB; otherwise fix the chain first. With that K the
+  degraded WAVs play through the same chain without extra gain. Check the resulting level of
+  the stimulus of interest (`K` + its level in dBFS) before degrading; if it is not the intended
+  one, change the chain volume and measure again instead of editing K.
 
 ### Accepted formats and skip reasons
 
@@ -1294,7 +1315,7 @@ There is no resampling or channel conversion.
 | `format_unsupported:<format>` | container other than `WAV` (MSBG) or `WAV`/`WAVEX` (WHIS) |
 | `channels_unsupported:<n>` | not exactly 2 channels |
 | `sample_rate_unsupported:<Hz>` | not 44100 Hz (MSBG) or 44100/48000 Hz (WHIS) |
-| `calibration_undefined_silent_input` | both channels are silent, so K is undefined |
+| `calibration_undefined_silent_input` | `presentation_level` only: both channels are silent, so K is undefined. With `fixed_scale`, K is defined and a silent file is processed (its output stays silent) |
 | `variant_id_collision:<paths>` | two files share the same relative path without extension, ignoring case |
 
 ### Identity and layout

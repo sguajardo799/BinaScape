@@ -49,13 +49,8 @@ def validate_external_audio_config(config: ExternalAudioDegradationConfig) -> No
     calibration = hearing.calibration
     if calibration is None:
         errors.append(
-            "hearing_degradation.calibration es obligatorio con mode: presentation_level en degrade-directory: "
-            "el nivel digital de un audio externo no tiene relación conocida con dB SPL"
-        )
-    elif calibration.mode != "presentation_level":
-        errors.append(
-            "hearing_degradation.calibration.mode debe ser presentation_level en degrade-directory "
-            f"(recibido: {calibration.mode})"
+            "hearing_degradation.calibration es obligatorio en degrade-directory, con mode: presentation_level "
+            "o mode: fixed_scale: el nivel digital de un audio externo no tiene relación conocida con dB SPL"
         )
     elif calibration.presentation_level_range_db_spl is not None and source.random_seed is None:
         errors.append("external_audio.random_seed es obligatorio con presentation_level_range_db_spl")
