@@ -668,6 +668,8 @@ def _sample_sources(
         orientation = _sample_source_orientation(config, source_type, rng, wall_normal)
         audio_path = _draw_audio_path(source_type, audio_pools, rng)
         audio_relative = audio_path.relative_to(source_type.audio_dir)
+        # One draw per source either way: only the bounds depend on the event type.
+        gain_range = source_type.gain_db or config.source_sampling.gain_db
         sources.append(
             {
                 "source_id": f"src_{len(sources) + 1:04d}",
@@ -677,7 +679,7 @@ def _sample_sources(
                 "audio_relpath": audio_relative.as_posix(),
                 "position_m": position,
                 "orientation_deg": orientation,
-                "gain_db": _uniform(rng, config.source_sampling.gain_db.min, config.source_sampling.gain_db.max),
+                "gain_db": _uniform(rng, gain_range.min, gain_range.max),
                 "start_time_s": _sample_start_time_s(config, audio_path, rng),
                 **({"target_wall_id": wall_id} if wall_id is not None else {}),
                 **({"directivity": source_type.directivity} if source_type.directivity is not None else {}),

@@ -93,3 +93,48 @@ def test_render_static_end_to_end_without_matlab(tmp_path: Path) -> None:
     assert "invocaciones=0" in second.stdout
     assert sorted(p.parent.name for p in layout["render_attempts_dir"].glob("*/outcome.json")) == attempts
     (tmp_path / "e2e_run_root.txt").write_text(layout["run_root"].as_posix(), encoding="utf-8")
+
+
+def test_render_static_applies_per_event_gain_ranges(tmp_path: Path) -> None:
+    """openspec per-event-gain-db: per-type gains reach the Pyroomacoustics sidecar unchanged."""
+    require_pyroomacoustics()
+    import json
+
+    from acoustic_orchestrator.config.loader import load_config
+    from acoustic_orchestrator.pipeline.output_index import load_variant_index
+    from acoustic_orchestrator.pipeline.output_paths import resolve_artifact_layout
+    from acoustic_orchestrator.pipeline.render_attempt import read_json_object
+
+    config_path = example_copy(tmp_path)
+    text = config_path.read_text(encoding="utf-8")
+    speech_block = (
+        "    - event_type: speech\n      role: base\n      min_count: 2\n      max_count: 2\n"
+        "      probability: 1.0\n      audio_dir: ../../assets/events/train/speech/\n"
+        "      spatial_policy: {type: random_valid}\n"
+    )
+    assert text.count(speech_block) == 1 and text.count("  gain_db: {min: -6.0, max: 0.0}\n") == 1
+    text = text.replace("  gain_db: {min: -6.0, max: 0.0}\n", "  gain_db: {min: -1.5, max: -1.5}\n")
+    text = text.replace(speech_block, speech_block.replace("min_count: 2\n      max_count: 2", "min_count: 1\n      max_count: 1")
+                        + "    - event_type: kettle\n      role: base\n      min_count: 1\n      max_count: 1\n"
+                          "      probability: 1.0\n      audio_dir: ../../assets/events/train/kettle/\n"
+                          "      gain_db: {min: -7.0, max: -7.0}\n      spatial_policy: {type: random_valid}\n")
+    config_path.write_text(text, encoding="utf-8")
+    write_tone_wav(tmp_path / "assets" / "events" / "train" / "kettle" / "kettle_00.wav", seconds=0.4,
+                   sample_rate_hz=44100, frequency_hz=900.0)
+
+    path_dirs = [Path(sys.executable).parent.as_posix(), "/usr/bin", "/bin"]
+    environment = {**os.environ, "PATH": os.pathsep.join(path_dirs)}
+    environment.pop("VIRTUAL_ENV", None)
+    command = [*_cli(), "render-static", config_path.as_posix(), "--no-progress"]
+    result = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=1800)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    layout = resolve_artifact_layout(load_config(config_path).outputs, "circular_array_pyroomacoustics")
+    [record] = load_variant_index(layout["render_index_path"]).values()
+    assert record["status"] == "completed" and record["validation"]["ok"] is True
+    [scene_path] = layout["scene_manifest_dir"].glob("*.json")
+    scene = json.loads(scene_path.read_text(encoding="utf-8"))
+    assert {s["event_type"]: s["gain_db"] for s in scene["sources"]} == {"speech": -1.5, "kettle": -7.0}
+    sidecar = read_json_object(Path(record["render_metadata_path"]))
+    assert {s["source_id"]: s["gain_db"] for s in sidecar["summary"]["sources"]} == {
+        s["source_id"]: s["gain_db"] for s in scene["sources"]}

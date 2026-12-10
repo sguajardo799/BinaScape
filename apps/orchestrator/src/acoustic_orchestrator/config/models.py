@@ -348,6 +348,8 @@ class SourceTypeConfig(StrictConfigModel):
     directivity: Path | None = None
     spatial_policy: SpatialPolicyConfig
     orientation_strategy: SourceOrientationStrategy | None = None
+    # Overrides source_sampling.gain_db for this event type when present.
+    gain_db: GainRangeConfig | None = None
 
 
 class SourceSamplingConfig(StrictConfigModel):

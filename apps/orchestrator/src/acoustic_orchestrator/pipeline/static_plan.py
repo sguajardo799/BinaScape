@@ -141,6 +141,10 @@ def normalized_static_config(config: AppConfig) -> dict:
         data["render"].pop("backend")
     if data.get("pyroomacoustics") is None:
         data.pop("pyroomacoustics", None)
+    # Per-event gain ranges are optional; omit them when absent.
+    for source_type in data["source_sampling"]["source_types"]:
+        if source_type.get("gain_db") is None:
+            source_type.pop("gain_db", None)
     # Independent receiver IR sampling predates subject pairing; omit it at its default.
     if data["receiver_outputs"].get("subject_pairing") == "independent":
         data["receiver_outputs"].pop("subject_pairing")

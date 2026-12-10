@@ -198,6 +198,9 @@ source_sampling:
       probability: 0.1
       audio_dir: ../../../assets/events/snoring/
       directivity: ../../../assets/directivity/Cardioid.daff
+      # Opcional: rango de ganancia propio del tipo; reemplaza a source_sampling.gain_db
+      # solo para estas fuentes. Relativo a la normalización de pico 0.99 de la fuente seca.
+      # gain_db: {min: -9.0, max: -5.0}
       spatial_policy:
         type: random_valid
 
