@@ -27,8 +27,13 @@ def octave_coefficients(values: object, label: str) -> list[float]:
     return [float(values[index]) for index in RAVEN_OCTAVE_CENTER_THIRD_INDEXES]
 
 
-def convert_surface_materials(room: dict, surface_ids: Sequence[str]) -> dict[str, dict]:
-    """Octave absorption/scattering per surface from ``acoustic_surfaces``."""
+def convert_surface_materials(room: dict, surface_ids: Sequence[str], *,
+                              scattering_applied: bool = False) -> dict[str, dict]:
+    """Octave absorption/scattering per surface from ``acoustic_surfaces``.
+
+    Scattering only influences the simulation under hybrid ray tracing; the
+    specular image sources ignore it.
+    """
     surfaces = room.get("acoustic_surfaces")
     if not isinstance(surfaces, dict):
         raise InvalidRenderInput("room.acoustic_surfaces is missing")
@@ -43,7 +48,7 @@ def convert_surface_materials(room: dict, surface_ids: Sequence[str]) -> dict[st
                 surface.get("effective_absorption"), f"room.acoustic_surfaces.{surface_id}.effective_absorption"),
             "scattering": octave_coefficients(
                 surface.get("effective_scattering"), f"room.acoustic_surfaces.{surface_id}.effective_scattering"),
-            "scattering_applied": False,
+            "scattering_applied": scattering_applied,
         }
     if set(surfaces) != set(surface_ids):
         raise InvalidRenderInput("room.acoustic_surfaces does not match the room surfaces")

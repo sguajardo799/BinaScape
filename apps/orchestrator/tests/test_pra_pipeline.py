@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -35,8 +36,13 @@ def pra_installed(monkeypatch: pytest.MonkeyPatch) -> None:
                         lambda name: "0.10.1" if name == "pyroomacoustics" else real(name))
 
 
+RAY_TRACING = {"enabled": True, "n_rays": 2000, "receiver_radius_m": 0.5, "energy_threshold": 1e-7,
+               "time_threshold_s": 1.0, "histogram_bin_s": 0.004}
+
+
 def write_array_config(tmp_path: Path, backend: str, *, max_order: int = 3, resume: bool = True,
-                       overwrite: bool = False, workspace: Path | None = None) -> Path:
+                       overwrite: bool = False, workspace: Path | None = None,
+                       ray_tracing: dict | None = None) -> Path:
     workspace = workspace or _build_workspace(tmp_path)
     path = _write_config(workspace, "array_backend", speech_directivity=None, total_duration_s=0.5,
                          include_optional_hartf_outputs=False)
@@ -53,6 +59,8 @@ def write_array_config(tmp_path: Path, backend: str, *, max_order: int = 3, resu
         raw.pop("raven")
         raw["render"] = {"backend": "pyroomacoustics", "sample_rate_hz": 44100}
         raw["pyroomacoustics"] = {"max_order": max_order, "air_absorption": False}
+        if ray_tracing is not None:
+            raw["pyroomacoustics"]["ray_tracing"] = ray_tracing
     path.write_text(yaml.safe_dump(raw), encoding="utf-8")
     return path
 
@@ -194,6 +202,44 @@ def test_pyroomacoustics_variants_reach_worker_runner_with_backend_manifests(
             "temperature_c": None, "humidity_pct": None}
     plan = read_json_object(layout["render_index_path"].parent / "static_plan.json")
     assert not any("rpf" in key for key in plan["selected_dependencies"])
+
+
+def _manifest_bytes(config_path: Path) -> dict:
+    layout = _layout(config_path)
+    return {path.name: path.read_bytes()
+            for directory in (layout["scene_manifest_dir"], layout["runtime_manifest_dir"])
+            for path in sorted(directory.glob("*.json"))}
+
+
+def _render_with_fake_worker(config_path: Path, monkeypatch: pytest.MonkeyPatch) -> list:
+    calls: list = []
+    monkeypatch.setattr(render_pipeline, "render_manifest_with_pyroomacoustics", fake_pra_render(calls))
+    render_pipeline.render_static_scenes(config_path)
+    return calls
+
+
+def test_disabled_ray_tracing_manifests_equal_absent_block(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    absent = write_array_config(tmp_path, "pyroomacoustics")
+    _render_with_fake_worker(absent, monkeypatch)
+    expected = _manifest_bytes(absent)
+    shutil.rmtree(_layout(absent)["run_root"])
+    # Same workspace and config path: only the ray-tracing block differs.
+    disabled = write_array_config(tmp_path, "pyroomacoustics", workspace=absent.parent, ray_tracing={"enabled": False})
+    assert disabled == absent
+    _render_with_fake_worker(disabled, monkeypatch)
+    assert expected and _manifest_bytes(disabled) == expected
+    runtime = json.loads(next(iter(v for k, v in expected.items() if "__" in k)))
+    assert "ray_tracing" not in runtime["render"]["backend_parameters"]
+
+
+def test_hybrid_runtime_manifest_carries_ray_tracing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config_path = write_array_config(tmp_path, "pyroomacoustics", ray_tracing=dict(RAY_TRACING))
+    calls = _render_with_fake_worker(config_path, monkeypatch)
+    assert len(calls) == 1
+    layout = _layout(config_path)
+    for path in (layout["scene_manifest_dir"] / "scene_static_0001.json",
+                 next(layout["runtime_manifest_dir"].glob("*.json"))):
+        assert read_json_object(path)["render"]["backend_parameters"]["ray_tracing"] == RAY_TRACING
 
 
 @pytest.mark.parametrize("name", ["circular_array_only", "static_example"])
@@ -338,6 +384,43 @@ def test_changed_ism_order_is_not_equivalent_input(tmp_path: Path, monkeypatch: 
                                       workspace=config_path.parent)
     render_pipeline.render_static_scenes(changed_path)
     assert len(calls) == 1 and calls[0]["render"]["backend_parameters"]["max_order"] == 5
+
+
+def test_enabling_ray_tracing_is_not_equivalent_input(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config_path, layout, record = _rendered_pra(tmp_path, monkeypatch)
+    runtime = read_json_object(Path(record["runtime_manifest_path"]))
+    hybrid = json.loads(json.dumps(runtime))
+    hybrid["render"]["backend_parameters"]["ray_tracing"] = dict(RAY_TRACING)
+    records = {record["variant_id"]: record}
+    assert not equivalent_render_inputs(hybrid, runtime)
+    assert not should_resume_variant(records, _variant_paths(record), metadata_required=True, expected_manifest=hybrid)
+    # Through the pipeline: the ISM-only variant is not reused by the hybrid configuration.
+    calls: list = []
+    monkeypatch.setattr(render_pipeline, "render_manifest_with_pyroomacoustics", fake_pra_render(calls))
+    hybrid_path = write_array_config(tmp_path, "pyroomacoustics", overwrite=True, workspace=config_path.parent,
+                                     ray_tracing=dict(RAY_TRACING))
+    render_pipeline.render_static_scenes(hybrid_path)
+    assert len(calls) == 1 and calls[0]["render"]["backend_parameters"]["ray_tracing"] == RAY_TRACING
+
+
+def test_changed_ray_tracing_parameter_is_not_equivalent_input(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list = []
+    monkeypatch.setattr(render_pipeline, "render_manifest_with_pyroomacoustics", fake_pra_render(calls))
+    config_path = write_array_config(tmp_path, "pyroomacoustics", ray_tracing=dict(RAY_TRACING))
+    render_pipeline.render_static_scenes(config_path)
+    record = json.loads(_layout(config_path)["render_index_path"].read_text(encoding="utf-8").splitlines()[0])
+    runtime = read_json_object(Path(record["runtime_manifest_path"]))
+    changed = json.loads(json.dumps(runtime))
+    changed["render"]["backend_parameters"]["ray_tracing"]["n_rays"] += 1
+    records = {record["variant_id"]: record}
+    assert should_resume_variant(records, _variant_paths(record), metadata_required=True, expected_manifest=runtime)
+    assert not should_resume_variant(records, _variant_paths(record), metadata_required=True, expected_manifest=changed)
+    changed_path = write_array_config(tmp_path, "pyroomacoustics", overwrite=True, workspace=config_path.parent,
+                                      ray_tracing={**RAY_TRACING, "n_rays": RAY_TRACING["n_rays"] + 1})
+    render_pipeline.render_static_scenes(changed_path)
+    assert len(calls) == 2 and calls[1]["render"]["backend_parameters"]["ray_tracing"]["n_rays"] == 2001
 
 
 def test_unchanged_pyroomacoustics_run_reuses_without_worker(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

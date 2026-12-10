@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
 
 class StrictConfigModel(BaseModel):
@@ -63,6 +63,29 @@ class RenderConfig(StrictConfigModel):
     is_order_ps: int = 2
 
 
+class PyroomacousticsRayTracingConfig(StrictConfigModel):
+    """Hybrid ISM + ray tracing; every parameter is explicit when enabled (no package defaults)."""
+
+    enabled: Annotated[bool, Field(strict=True)]
+    n_rays: Annotated[int, Field(strict=True, ge=1)] | None = None
+    receiver_radius_m: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+    energy_threshold: Annotated[float, Field(gt=0, lt=1, allow_inf_nan=False)] | None = None
+    time_threshold_s: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+    histogram_bin_s: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+
+    @model_validator(mode="after")
+    def validate_enabled_parameters(self) -> "PyroomacousticsRayTracingConfig":
+        if self.enabled:
+            missing = [name for name in RAY_TRACING_PARAMETERS if getattr(self, name) is None]
+            if missing:
+                raise ValueError("ray_tracing.enabled=true requiere " + ", ".join(
+                    f"pyroomacoustics.ray_tracing.{name}" for name in missing))
+        return self
+
+
+RAY_TRACING_PARAMETERS = ("n_rays", "receiver_radius_m", "energy_threshold", "time_threshold_s", "histogram_bin_s")
+
+
 class PyroomacousticsConfig(StrictConfigModel):
     """Image-source parameters of the Pyroomacoustics backend; no hidden defaults."""
 
@@ -71,6 +94,17 @@ class PyroomacousticsConfig(StrictConfigModel):
     air_absorption: Annotated[bool, Field(strict=True)]
     temperature_c: Annotated[float, Field(allow_inf_nan=False)] | None = None
     humidity_pct: Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)] | None = None
+    ray_tracing: PyroomacousticsRayTracingConfig | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_inactive_ray_tracing(self, handler: SerializerFunctionWrapHandler) -> dict:
+        # The dump feeds manifests (`render.backend_parameters`) and plan identity:
+        # an absent or disabled block is omitted so ISM-only configurations keep
+        # the manifests and plan identity they had before hybrid ray tracing.
+        data = handler(self)
+        if self.ray_tracing is None or not self.ray_tracing.enabled:
+            data.pop("ray_tracing", None)
+        return data
 
     @model_validator(mode="after")
     def validate_atmosphere(self) -> "PyroomacousticsConfig":
