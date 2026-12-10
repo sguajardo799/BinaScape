@@ -34,6 +34,8 @@ Modelos y validadores son la evidencia de claves, tipos, rangos y relaciones ace
 
 El pool de fuentes usa WAV (extensión sin distinguir mayúsculas) e ignora sidecars. Pool vacío aborta con su ruta. Con `source_sampling.timing.total_duration_s`, lectura/recorte requieren PCM compatible con Python `wave`, incluso sin offsets; headers inválidos/no soportados no se omiten silenciosamente.
 
+`source_sampling.gain_db` es el rango global obligatorio de ganancia por fuente. Cada `source_sampling.source_types[]` acepta un `gain_db: {min, max}` opcional que, si está presente, reemplaza al global para las fuentes de ese tipo; los tipos sin rango propio siguen usando el global. Se valida antes de planificar (`min ≤ max`, límites finitos; el error nombra `source_sampling.source_types[<i>].gain_db (<event_type>)`). El sampler sortea una sola ganancia uniforme por fuente en el mismo punto de la secuencia aleatoria, de modo que una configuración sin rangos por tipo produce manifiestos idénticos a los anteriores, y `normalized_static_config` omite el campo cuando está ausente; editarlo cambia la identidad del plan. Ambos backends (RAVEN y Pyroomacoustics) aplican el `gain_db` del manifiesto como `10^(gain_db/20)` después de normalizar el pico de la fuente seca a 0.99, así que el rango es relativo a esa normalización y no a la sonoridad de la grabación. Se aceptan ganancias positivas; la mezcla solo queda limitada por los guards lineales de pico 0.999, que conservan la relación entre fuentes y canales.
+
 ## Plan estático y reanudación no destructiva
 
 `execution.resume_if_possible=true` con `overwrite_existing=false` permite conservar

@@ -363,8 +363,14 @@ def validate_config(config: AppConfig) -> None:
     max_total_sources = 0
     event_types: set[str] = set()
     max_fixed_position_cases = 0
-    for source_type in config.source_sampling.source_types:
+    for index, source_type in enumerate(config.source_sampling.source_types):
         _validate_source_type(errors, source_type)
+        if source_type.gain_db is not None:
+            gain_field = f"source_sampling.source_types[{index}].gain_db ({source_type.event_type})"
+            if not (isfinite(source_type.gain_db.min) and isfinite(source_type.gain_db.max)):
+                errors.append(f"{gain_field} debe tener min y max finitos")
+            else:
+                _validate_range(errors, gain_field, source_type.gain_db.min, source_type.gain_db.max)
         if source_type.event_type in event_types:
             errors.append(f"source_types.event_type debe ser único; duplicado: {source_type.event_type}")
         event_types.add(source_type.event_type)
