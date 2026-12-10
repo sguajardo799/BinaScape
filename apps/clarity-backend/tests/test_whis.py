@@ -343,3 +343,34 @@ def test_unsupported_rate_fails_before_matlab(tmp_path: Path, monkeypatch: pytes
 
     assert not fake.commands
     assert "32000 Hz" in _sidecar(job)["error"]["message"]
+
+
+def test_external_whis_job_runs_without_render_metadata(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    source = _input(tmp_path / "utt.wav")
+    job = _whis_job(tmp_path, source)
+    (tmp_path / "render.json").unlink()  # external audio has no render sidecar
+    job.update(output_type="external_audio", input_render_metadata_path=None, input_source="external_audio",
+               input_sha256="d" * 64)
+
+    assert _run(tmp_path, [job], FakeMatlab(), monkeypatch) is None
+
+    sidecar = _sidecar(job)
+    assert sidecar["status"] == "completed"
+    assert sidecar["input_render_metadata_path"] is None
+    assert sidecar["input_source"] == "external_audio"
+    assert sidecar["input_sha256"] == "d" * 64
+    assert sf.read(job["expected_output_wav_path"])[0].shape == sf.read(source)[0].shape
+
+
+def test_whis_job_with_declared_missing_render_metadata_still_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job = _whis_job(tmp_path, _input(tmp_path / "scene.wav"))
+    (tmp_path / "render.json").unlink()
+
+    assert _run(tmp_path, [job], FakeMatlab(), monkeypatch) == 1
+
+    sidecar = _sidecar(job)
+    assert sidecar["status"] == "failed"
+    assert sidecar["error"]["type"] == "FileNotFoundError"
+    assert sidecar["input_source"] == "render"

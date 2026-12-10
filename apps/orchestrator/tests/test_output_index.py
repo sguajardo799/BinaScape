@@ -1010,3 +1010,99 @@ def test_legacy_index_records_load_without_processor(tmp_path: Path) -> None:
     loaded = load_clarity_index(index_path)
 
     assert loaded[legacy["job_id"]]["processor"] is None
+
+
+def _external_clarity_job(tmp_path: Path) -> ClarityJobManifestRecord:
+    job = _clarity_job(tmp_path)
+    job.update({
+        "job_id": "clarity__s1/utt__mild_loss__msbg",
+        "variant_id": "s1/utt",
+        "scene_id": "s1",
+        "output_type": "external_audio",
+        "input_render_metadata_path": None,
+        "expected_output_wav_path": str(tmp_path / "degraded" / "msbg" / "mild_loss" / "s1" / "utt.wav"),
+        "expected_output_metadata_path": str(tmp_path / "degraded" / "msbg" / "mild_loss" / "s1" / "utt.json"),
+        "input_source": "external_audio",
+        "input_sha256": "a" * 64,
+    })
+    return job
+
+
+def _write_external_sidecar(job: ClarityJobManifestRecord, **overrides) -> None:
+    Path(job["expected_output_wav_path"]).parent.mkdir(parents=True, exist_ok=True)
+    Path(job["expected_output_wav_path"]).write_text("wav", encoding="utf-8")
+    payload = {
+        "schema_version": "1.0",
+        "job_id": job["job_id"],
+        "variant_id": job["variant_id"],
+        "scene_id": job["scene_id"],
+        "output_type": job["output_type"],
+        "hearing_profile_id": job["hearing_profile_id"],
+        "status": "completed",
+        "input_wav_path": job["input_wav_path"],
+        "input_render_metadata_path": None,
+        "input_source": "external_audio",
+        "input_sha256": job["input_sha256"],
+        "output_wav_path": job["expected_output_wav_path"],
+        "degradation_applied": {"left": {"250": 10}, "right": {"250": 12}},
+        **_processing_identity(job),
+        **overrides,
+    }
+    Path(job["expected_output_metadata_path"]).write_text(json.dumps(payload), encoding="utf-8")
+
+
+def test_external_audio_result_is_valid_without_render_metadata(tmp_path: Path) -> None:
+    job = _external_clarity_job(tmp_path)
+    _write_external_sidecar(job)
+
+    record = inspect_clarity_record(job, manifest_path=tmp_path / "jobs.jsonl", attempted=True)
+
+    assert record["status"] == "completed"
+    assert record["validation"] == {"ok": True, "issues": []}
+    assert record["input_render_metadata_path"] is None
+    assert record["input_source"] == "external_audio"
+    assert record["input_sha256"] == "a" * 64
+
+
+def test_external_audio_result_with_other_hash_is_invalid(tmp_path: Path) -> None:
+    job = _external_clarity_job(tmp_path)
+    _write_external_sidecar(job, input_sha256="b" * 64)
+
+    record = inspect_clarity_record(job, manifest_path=tmp_path / "jobs.jsonl", attempted=False, resumed=True)
+
+    assert not record["validation"]["ok"]
+    assert any(issue.startswith("clarity_result_input_sha256_mismatch") for issue in record["validation"]["issues"])
+    assert not should_resume_clarity_job({}, job, manifest_path=tmp_path / "jobs.jsonl")
+
+
+def test_external_audio_result_requires_external_source_in_sidecar(tmp_path: Path) -> None:
+    job = _external_clarity_job(tmp_path)
+    _write_external_sidecar(job, input_source="render")
+
+    record = inspect_clarity_record(job, manifest_path=tmp_path / "jobs.jsonl", attempted=True)
+
+    assert any(issue.startswith("clarity_result_input_source_mismatch") for issue in record["validation"]["issues"])
+
+
+def test_render_job_without_render_metadata_is_still_rejected(tmp_path: Path) -> None:
+    job = _clarity_job(tmp_path)
+    job["input_render_metadata_path"] = ""
+
+    record = inspect_clarity_record(job, manifest_path=tmp_path / "jobs.jsonl", attempted=True)
+
+    assert "input_render_metadata_path_missing" in record["validation"]["issues"]
+
+
+def test_external_audio_record_fields_survive_index_reload(tmp_path: Path) -> None:
+    job = _external_clarity_job(tmp_path)
+    index_path = tmp_path / "index.jsonl"
+    records: dict = {}
+    upsert_clarity_record(index_path, records, build_clarity_record(
+        job, manifest_path=tmp_path / "jobs.jsonl", status="planned", attempted=False, resumed=False, runnable=True,
+    ))
+
+    reloaded = load_clarity_index(index_path)[job["job_id"]]
+
+    assert reloaded["input_render_metadata_path"] is None
+    assert reloaded["input_source"] == "external_audio"
+    assert reloaded["input_sha256"] == "a" * 64

@@ -248,3 +248,8 @@ When `hearing_degradation.enabled=true`, keep the public degraded-output contrac
 - degraded metadata: write a sidecar `{render_wav_stem}.json` in the same directory
 
 The orchestrator may still keep internal `clarity_jobs.jsonl` and `clarity_index.jsonl` artifacts, but the backend contract is driven by the explicit expected output paths, not by fixed filenames.
+
+`degrade-directory` (external audio that no render produced) uses the same job contract with its own layout under `external_audio.output_dir`; do not merge it into the render layout:
+- outputs mirror the input tree: `degraded/{processor}/{hearing_profile_id}/{variant_id}.wav` plus `{variant_id}.json`, where `variant_id` is the path relative to `input_dir` without extension
+- jobs carry `input_render_metadata_path: null`, `input_source: external_audio` and `input_sha256`; calibration is mandatory and explicit: `presentation_level` (per-file K) or `fixed_scale` (one K for every file, keeping their level differences); never the 90 dB default
+- incompatible files are skipped with a reason, never converted

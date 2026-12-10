@@ -61,6 +61,13 @@ uv run --project apps/orchestrator acoustic-orchestrator render-static configs/e
 This command samples all configured room-shape candidates and requires the
 referenced local assets, MATLAB, ITA Toolbox, and RAVEN.
 
+Apply hearing loss to a directory of audio that no render produced (see
+[degrade-directory](#degrade-directory-external-audio)):
+
+```sh
+uv run --project apps/orchestrator acoustic-orchestrator degrade-directory apps/orchestrator/examples/example_config_external_audio.yml
+```
+
 Prepare Clarity handoff artifacts without submission:
 
 ```sh
@@ -1034,6 +1041,11 @@ HARTF-only runs must disable degradation and use `input_targets: []`.
 Enabled degradation requires an enabled binaural HRTF output and a nonempty
 eligible target list. Handoff creation and submission independently enforce
 the same HRTF-only policy, including stale or externally supplied job records.
+The only exception at submission is a job with `output_type: external_audio`
+and `input_source: external_audio`, produced by
+[`degrade-directory`](#degrade-directory-external-audio) from audio that no
+render produced. An `external_audio` line without that source is rejected like
+any other ineligible output.
 
 Prepare artifacts only:
 
@@ -1185,6 +1197,164 @@ to `output_audio/presentation/{playback_id}/export_summary.json`.
 
 The orchestrator does not add the Clarity backend as a direct Python dependency.
 The current design keeps a file-and-subprocess boundary between the two apps.
+
+## degrade-directory: external audio
+
+`degrade-directory` applies the hearing processors (MSBG and/or WHIS) to a directory of stereo
+WAV files that no render produced: binaural recordings, public corpora, listening-test stimuli.
+It does not read scenes, renders or run indexes. Jobs use the same manifest contract, backend,
+runner, sidecar validation and resume rules as the [Clarity handoff](#clarity-handoff).
+
+```sh
+uv run --project apps/orchestrator acoustic-orchestrator degrade-directory apps/orchestrator/examples/example_config_external_audio.yml
+uv run --project apps/orchestrator acoustic-orchestrator degrade-directory apps/orchestrator/examples/example_config_external_audio.yml --submit
+```
+
+Without `--submit`, `hearing_degradation.runner.auto_submit` decides whether the backend runs.
+`--no-progress` disables the stderr progress, including the backend's. On Windows with Smart App
+Control, replace `acoustic-orchestrator` with `python -m acoustic_orchestrator`. An invalid
+configuration exits with code 2 and writes nothing. The last line is a summary:
+`total`, `planificados`, `reutilizados`, `omitidos`, `bloqueados`, `completados`, `fallidos`,
+and the manifest and index paths.
+
+### Configuration
+
+The file has exactly two sections, shown here as in
+[`examples/example_config_external_audio.yml`](examples/example_config_external_audio.yml).
+Relative paths resolve against the file's directory.
+
+```yaml
+# Degradación auditiva de un directorio de audio que no salió de RAVEN ni de Pyroomacoustics.
+#   uv run --project apps/orchestrator python -m acoustic_orchestrator degrade-directory \
+#     apps/orchestrator/examples/example_config_external_audio.yml --submit
+# Las rutas relativas se resuelven contra el directorio de este archivo.
+external_audio:
+  # Corpus de entrada: WAV estéreo. MSBG exige 44.1 kHz; WHIS acepta 44.1 o 48 kHz.
+  # Los archivos incompatibles con un procesador quedan omitidos (skipped) con el motivo.
+  input_dir: ../../../data/external_corpus
+  # Fuera de input_dir. Salidas en {output_dir}/degraded/{processor}/{hearing_profile_id}/{ruta_relativa}.wav
+  # (+ .json), replicando las subcarpetas de la entrada; manifiesto e índices en {output_dir}/metadata/.
+  output_dir: ../../../data/external_corpus_degraded
+  # true: input_dir y todas sus subcarpetas; false: solo el primer nivel.
+  recursive: true
+  # Glob sobre el nombre de archivo (sin "/"), sin distinguir mayúsculas.
+  pattern: "*.wav"
+  # Obligatoria con presentation_level_range_db_spl: P se muestrea por archivo de forma determinista.
+  random_seed: 1234
+hearing_degradation:
+  hearing_profiles_path: ./hearing_profiles.yaml
+  processors: [msbg, whis]
+  # Obligatoria: el nivel digital de un audio externo no tiene relación conocida con dB SPL.
+  # K se calcula una vez por archivo y lo comparten todos los procesadores.
+  # presentation_level: K por archivo para que cada uno quede al nivel P (archivos independientes).
+  calibration:
+    mode: presentation_level
+    # Alternativa: presentation_level_db_spl: 65
+    presentation_level_range_db_spl: [55, 80]
+  # Alternativa para conjuntos mezclados con una ganancia común (por ejemplo, SNR controlada):
+  # K único, medido en la cadena de reproducción (k_play_db), que conserva las diferencias de nivel.
+  #   calibration:
+  #     mode: fixed_scale
+  #     digital_rms1_spl_db: 96.5
+  outer_middle_ear: itu
+  msbg:
+    level_handling: true_level
+  whis:
+    # Debe contener WHIS/WHISv302 y gammachirp-filterbank/GCFBv234.
+    install_root: ../../../../whis
+    matlab_executable: matlab
+    synth_method: dtvf
+  runner:
+    backend_project_path: ../../clarity-backend
+    entrypoint: python -m clarity_backend
+    auto_submit: false
+    use_uv: true
+    # true reprocesa todo aunque existan resultados válidos con la misma firma y el mismo hash.
+    force_rerun: false
+```
+
+- `external_audio.input_dir` must exist. `output_dir` must not be `input_dir` or lie inside it,
+  so outputs are never discovered as inputs.
+- `recursive` (default `true`) walks `input_dir` and every subfolder at any depth; `false` reads
+  only the first level. Symbolic links and Windows junctions to directories are never followed.
+- `pattern` (default `*.wav`) is a glob on the file name, matched without case sensitivity on
+  every OS (`*.wav` also takes `.WAV`). It cannot contain `/` or `\`.
+- `hearing_degradation` takes the render block's fields except `enabled`, `input_targets` and
+  `output_dir`, which are rejected. Processor, `outer_middle_ear` and catalog rules are the same
+  (see [Hearing processors](#hearing-processors)).
+- **Calibration is mandatory and explicit.** The digital level of external audio has no known
+  relation to dB SPL, so a missing `calibration` block is rejected and the 90 dB default of the
+  render flow is never used. K is computed once per file and shared by every profile and
+  processor. Two modes are accepted:
+  - `presentation_level`: K = P − 10·log10((ms_L + ms_R)/2) per file, so every file plays at the
+    same level P. Use it for independent files whose digital level has no common meaning, such
+    as corpora from different sources. With `presentation_level_range_db_spl`,
+    `external_audio.random_seed` is required and P is drawn per file from
+    `(random_seed, variant_id)`.
+  - `fixed_scale`: K = `digital_rms1_spl_db`, the same for every file, so level differences
+    between files are kept. Use it for sets mixed with one common gain, whose level relations are
+    part of the design, such as speech-in-noise stimuli at controlled SNRs.
+- **Setting K with `fixed_scale`.** Measure the playback chain and use
+  `digital_rms1_spl_db = k_play_db`: a 1 kHz tone at −26 dBFS RMS measured on an IEC 60318
+  coupler or a head simulator, Z-weighted, gives `k_play_db = L + 26` (see
+  [measuring the playback chain](../../docs/guides/calibration-simulator-validation.md#2-medir-la-cadena-de-reproducción-k_play_db)).
+  Average the channels if they differ by ≤ 1 dB; otherwise fix the chain first. With that K the
+  degraded WAVs play through the same chain without extra gain. Check the resulting level of
+  the stimulus of interest (`K` + its level in dBFS) before degrading; if it is not the intended
+  one, change the chain volume and measure again instead of editing K.
+
+### Accepted formats and skip reasons
+
+Formats are checked per processor before anything is submitted, with the backends' own rules.
+A job that a processor cannot use is recorded as `skipped` with its reason and is never sent.
+There is no resampling or channel conversion.
+
+| Reason | When |
+|---|---|
+| `input_unreadable` | the file cannot be read as audio |
+| `format_unsupported:<format>` | container other than `WAV` (MSBG) or `WAV`/`WAVEX` (WHIS) |
+| `channels_unsupported:<n>` | not exactly 2 channels |
+| `sample_rate_unsupported:<Hz>` | not 44100 Hz (MSBG) or 44100/48000 Hz (WHIS) |
+| `calibration_undefined_silent_input` | `presentation_level` only: both channels are silent, so K is undefined. With `fixed_scale`, K is defined and a silent file is processed (its output stays silent) |
+| `variant_id_collision:<paths>` | two files share the same relative path without extension, ignoring case |
+
+### Identity and layout
+
+Each file is identified by its path relative to `input_dir`: `variant_id` is that path without
+extension (`speakers/f01/utt_003`), `scene_id` its folder (`.` at the root), `output_type`
+`external_audio` and `input_source` `external_audio`. Job ids are
+`clarity__{variant_id}__{hearing_profile_id}__{processor}`. Outputs mirror the input tree under
+each processor and profile, keeping the file name, with the JSON sidecar next to the WAV; only the
+subfolders that receive an output are created:
+
+```text
+{output_dir}/
+|-- degraded/{processor}/{hearing_profile_id}/{relative_path_without_extension}.wav (+ .json)
+`-- metadata/
+    |-- external_jobs.jsonl      manifest sent to the backend
+    |-- external_index.jsonl     one record per job (planned, skipped, blocked, completed, ...)
+    |-- level_calibration.jsonl  P and K per file
+    `-- whis_work/               WHIS scratch files
+```
+
+Jobs carry `"input_render_metadata_path": null` and the SHA-256 of the input (`input_sha256`),
+which the backend copies into the sidecar.
+
+### Resume
+
+A job is reused only when its existing result is `completed` and valid for the current job: same
+processor, same `processing_signature` and same `input_sha256`. A modified file is therefore
+processed again, and adding a profile or a processor submits only the new jobs.
+`hearing_degradation.runner.force_rerun: true` disables reuse. WHIS jobs whose installation is
+incomplete are recorded as `blocked`; the MSBG jobs of the same manifest still run.
+
+### Limitations
+
+- Windows paths longer than 260 characters fail when the output is written; that job is
+  recorded as `failed` with the OS error. Keep `output_dir` short for deep corpora.
+- The corpus is assumed static during a run: the sidecar records the hash computed when planning,
+  not when processing.
+- `export-presentation` and the output analyzer do not read these outputs.
 
 ## Project Structure
 

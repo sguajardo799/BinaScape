@@ -8,9 +8,9 @@ Referencia: `develop@05f9b27`, con diferencias explícitas del analizador en `up
 
 | Aplicación | Responsabilidad | Interfaz pública y dependencias |
 |---|---|---|
-| Orchestrator | Cargar y validar YAML, muestrear escenas, preparar runtime, coordinar render y Clarity, mantener índices | `acoustic-orchestrator`; Python, Pydantic, PyYAML, Typer, Rich; invoca procesos |
+| Orchestrator | Cargar y validar YAML, muestrear escenas, preparar runtime, coordinar render y Clarity, degradar directorios de audio externo (`degrade-directory`), mantener índices | `acoustic-orchestrator`; Python, Pydantic, PyYAML, Typer, Rich; invoca procesos |
 | MATLAB | Construir geometría, receptor/fuentes y RAVEN; render estático y metadatos | `run_raven_static_render`; MATLAB, ITA Toolbox, RAVEN y assets locales |
-| Clarity Backend | Degradar WAV según perfil auditivo y paths explícitos de cada job | `clarity-backend run-manifest`; Python, pyclarity/MSBG, NumPy, SciPy, soundfile, PyYAML |
+| Clarity Backend | Degradar WAV según perfil auditivo y paths explícitos de cada job, sea de render o de audio externo | `clarity-backend run-manifest`; Python, pyclarity/MSBG, WHIS vía MATLAB, NumPy, SciPy, soundfile, PyYAML |
 | Output Analyzer | Interpretar metadatos de un run y generar reporte/exportaciones | `output-analyzer analyze`; Python, sin dependencias runtime externas declaradas |
 
 El pipeline de generación tiene orquestación, render y degradación opcional. El analizador es una aplicación posterior independiente: no constituye una cuarta etapa obligatoria ni necesita audio para inspeccionar metadatos. Está presente tanto en develop como en HEAD. Las tres aplicaciones Python pertenecen al workspace uv; MATLAB no es un paquete uv.
@@ -23,7 +23,9 @@ flowchart LR
     M --> R[WAV y sidecars render]
     R --> H[Handoff Clarity opcional]
     O --> H
-    H --> C[Clarity / MSBG]
+    H --> C[Clarity / MSBG / WHIS]
+    X[Directorio de audio externo] --> E[degrade-directory opcional]
+    E --> C
     C --> D[WAV y sidecars degradados]
     S --> A[Output Analyzer opcional]
     R --> A
@@ -31,7 +33,7 @@ flowchart LR
     A --> P[HTML / SVG / JSON / JSONL / CSV]
 ```
 
-La flecha de render a analizador representa lectura de sidecars, no del WAV. Intercambio entre aplicaciones mediante archivos y subprocesos: el orquestador no importa los internals de Clarity.
+La flecha de render a analizador representa lectura de sidecars, no del WAV. `degrade-directory` es una entrada alternativa a la degradación, independiente del render: toma WAV existentes de un directorio y sus subcarpetas, y sus salidas no las lee el analizador. Intercambio entre aplicaciones mediante archivos y subprocesos: el orquestador no importa los internals de Clarity.
 
 ## Comportamiento soportado
 

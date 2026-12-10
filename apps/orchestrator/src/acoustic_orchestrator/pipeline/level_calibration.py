@@ -14,7 +14,7 @@ from typing import Any, Literal, TypedDict
 import numpy as np
 import soundfile as sf
 
-from acoustic_orchestrator.config.models import HearingDegradationConfig
+from acoustic_orchestrator.config.models import HearingProcessingConfig
 from acoustic_orchestrator.pipeline.output_index import _upsert_many_jsonl
 
 
@@ -52,7 +52,7 @@ class RenderCalibrationRecord(TypedDict):
     status: Literal["ok", "undefined_silent_input"]
 
 
-def effective_calibration(hearing: HearingDegradationConfig) -> EffectiveCalibration:
+def effective_calibration(hearing: HearingProcessingConfig) -> EffectiveCalibration:
     calibration = hearing.calibration
     if calibration is None:
         return {
@@ -69,7 +69,7 @@ def effective_calibration(hearing: HearingDegradationConfig) -> EffectiveCalibra
     return {"mode": calibration.mode, "configured": configured, "is_default": False}
 
 
-def effective_outer_middle_ear(hearing: HearingDegradationConfig) -> str:
+def effective_outer_middle_ear(hearing: HearingProcessingConfig) -> str:
     return hearing.outer_middle_ear or DEFAULT_OUTER_MIDDLE_EAR
 
 
@@ -93,7 +93,7 @@ def measure_channel_mean_squares(wav_path: str | Path) -> tuple[float, float]:
 
 
 def compute_render_calibration(
-    hearing: HearingDegradationConfig,
+    hearing: HearingProcessingConfig,
     *,
     random_seed: int,
     variant_id: str,

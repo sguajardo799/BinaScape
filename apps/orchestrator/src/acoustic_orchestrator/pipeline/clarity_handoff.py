@@ -5,7 +5,7 @@ from typing import Any, TypedDict
 import yaml
 
 from acoustic_orchestrator.config.validator import load_hearing_profile_catalog
-from acoustic_orchestrator.config.models import AppConfig
+from acoustic_orchestrator.config.models import AppConfig, ClarityRunnerConfig, HearingProcessingConfig
 from acoustic_orchestrator.pipeline.clarity_runner import submit_clarity_manifest
 from acoustic_orchestrator.pipeline.progress import ProgressReporter
 from acoustic_orchestrator.pipeline.clarity_eligibility import is_clarity_output_eligible
@@ -383,7 +383,7 @@ def build_clarity_job_record(
         "output_type": variant_record["output_type"],
         "hearing_profile_id": hearing_profile_id,
         "hearing_profiles_path": config.hearing_degradation.hearing_profiles_path.resolve().as_posix(),
-        "backend_invocation": _build_backend_invocation_metadata(config),
+        "backend_invocation": build_backend_invocation_metadata(config.hearing_degradation.runner),
         "input_wav_path": variant_record["rendered_wav_path"],
         "input_render_metadata_path": variant_record["render_metadata_path"] or "",
         "output_dir": clarity_paths["output_dir"],
@@ -392,13 +392,14 @@ def build_clarity_job_record(
         "processor": processor,
         "calibration": calibration,
         "outer_middle_ear": effective_outer_middle_ear(config.hearing_degradation),
-        "processor_config": build_processor_config(config, processor),
-        "processing_signature": build_processing_signature(config, processor),
+        "processor_config": build_processor_config(config.hearing_degradation, processor),
+        "processing_signature": build_processing_signature(
+            config.hearing_degradation, processor, random_seed=config.experiment.random_seed,
+        ),
     }
 
 
-def build_processor_config(config: AppConfig, processor: str) -> dict[str, Any]:
-    hearing = config.hearing_degradation
+def build_processor_config(hearing: HearingProcessingConfig, processor: str) -> dict[str, Any]:
     if processor == "whis":
         if hearing.whis is None:
             raise ValueError("hearing_degradation.whis es obligatorio para planificar jobs whis")
@@ -410,15 +411,17 @@ def build_processor_config(config: AppConfig, processor: str) -> dict[str, Any]:
     return {"level_handling": hearing.msbg.level_handling if hearing.msbg is not None else "true_level"}
 
 
-def build_processing_signature(config: AppConfig, processor: str) -> dict[str, Any]:
-    """Everything that changes a processor's output for the same render audio (design D9)."""
-    calibration = effective_calibration(config.hearing_degradation)
-    processor_config = build_processor_config(config, processor)
+def build_processing_signature(
+    hearing: HearingProcessingConfig, processor: str, *, random_seed: int | None,
+) -> dict[str, Any]:
+    """Everything that changes a processor's output for the same input audio (design D9)."""
+    calibration = effective_calibration(hearing)
+    processor_config = build_processor_config(hearing, processor)
     signature: dict[str, Any] = {
         "processor": processor,
         "calibration": dict(calibration),
-        "random_seed": config.experiment.random_seed if uses_level_range(calibration) else None,
-        "outer_middle_ear": effective_outer_middle_ear(config.hearing_degradation),
+        "random_seed": random_seed if uses_level_range(calibration) else None,
+        "outer_middle_ear": effective_outer_middle_ear(hearing),
     }
     if processor == "whis":
         signature["whis"] = {"synth_method": processor_config["synth_method"]}
@@ -492,7 +495,7 @@ def get_clarity_job_issues(
     if not Path(job["input_wav_path"]).is_file():
         issues.append(f"missing_input_wav:{job['input_wav_path']}")
 
-    metadata_path = job["input_render_metadata_path"]
+    metadata_path = job["input_render_metadata_path"] or ""
     if not metadata_path.strip():
         issues.append("missing_input_render_metadata")
     elif not Path(metadata_path).is_file():
@@ -503,7 +506,7 @@ def get_clarity_job_issues(
 
     for field_name, input_path, expected_path in (
         ("input_wav_path", job["input_wav_path"], variant_record["rendered_wav_path"]),
-        ("input_render_metadata_path", job["input_render_metadata_path"], variant_record["render_metadata_path"]),
+        ("input_render_metadata_path", job["input_render_metadata_path"] or "", variant_record["render_metadata_path"]),
     ):
         try:
             if not expected_path or Path(input_path).resolve() != Path(expected_path).resolve():
@@ -596,12 +599,12 @@ def _build_summary(
     }
 
 
-def _build_backend_invocation_metadata(config: AppConfig) -> ClarityBackendInvocationRecord:
-    backend_project_path = config.hearing_degradation.runner.backend_project_path
+def build_backend_invocation_metadata(runner: ClarityRunnerConfig) -> ClarityBackendInvocationRecord:
+    backend_project_path = runner.backend_project_path
     return {
-        "mode": "uv_project" if config.hearing_degradation.runner.use_uv else "direct",
-        "entrypoint": config.hearing_degradation.runner.entrypoint,
-        "use_uv": config.hearing_degradation.runner.use_uv,
+        "mode": "uv_project" if runner.use_uv else "direct",
+        "entrypoint": runner.entrypoint,
+        "use_uv": runner.use_uv,
         "backend_project_path": backend_project_path.resolve().as_posix() if backend_project_path is not None else None,
     }
 
