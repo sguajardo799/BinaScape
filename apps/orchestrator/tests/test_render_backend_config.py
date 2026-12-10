@@ -216,6 +216,59 @@ def test_missing_pyroomacoustics_block(tmp_path: Path, pra_installed: None) -> N
     assert "pyroomacoustics es obligatorio cuando render.backend=pyroomacoustics" in _errors(path)
 
 
+RAY_TRACING = {"enabled": True, "n_rays": 10000, "receiver_radius_m": 0.5, "energy_threshold": 1e-7,
+               "time_threshold_s": 3.0, "histogram_bin_s": 0.004}
+
+
+def test_valid_hybrid_configuration(tmp_path: Path, pra_installed: None) -> None:
+    config = load_config(write_pyroomacoustics_config(tmp_path, **{"pyroomacoustics.ray_tracing": dict(RAY_TRACING)}))
+    validate_config(config)
+    assert config.pyroomacoustics.ray_tracing.enabled is True
+    assert config.pyroomacoustics.ray_tracing.n_rays == 10000
+
+
+def test_disabled_ray_tracing_needs_no_parameters() -> None:
+    config = PyroomacousticsConfig.model_validate(
+        {"max_order": 3, "air_absorption": True, "ray_tracing": {"enabled": False}})
+    assert config.ray_tracing.enabled is False
+
+
+@pytest.mark.parametrize("field", ["n_rays", "receiver_radius_m", "energy_threshold", "time_threshold_s",
+                                   "histogram_bin_s"])
+def test_missing_ray_tracing_parameter(tmp_path: Path, pra_installed: None, field: str) -> None:
+    block = {key: value for key, value in RAY_TRACING.items() if key != field}
+    path = write_pyroomacoustics_config(tmp_path, **{"pyroomacoustics.ray_tracing": block})
+    with pytest.raises(ValidationError) as excinfo:
+        load_config(path)
+    assert f"pyroomacoustics.ray_tracing.{field}" in str(excinfo.value)
+
+
+@pytest.mark.parametrize("field, value", [
+    ("n_rays", 0), ("n_rays", 1.5), ("n_rays", True), ("energy_threshold", 1.5), ("energy_threshold", 0.0),
+    ("receiver_radius_m", 0.0), ("time_threshold_s", -1.0), ("histogram_bin_s", float("inf")),
+    ("enabled", "yes"),
+])
+def test_out_of_range_ray_tracing_parameter(field: str, value) -> None:
+    with pytest.raises(ValidationError) as excinfo:
+        PyroomacousticsConfig.model_validate(
+            {"max_order": 3, "air_absorption": True, "ray_tracing": {**RAY_TRACING, field: value}})
+    assert field in str(excinfo.value)
+
+
+def test_unknown_ray_tracing_field_rejected() -> None:
+    with pytest.raises(ValidationError, match="receiver_n_directions"):
+        PyroomacousticsConfig.model_validate(
+            {"max_order": 3, "air_absorption": True, "ray_tracing": {**RAY_TRACING, "receiver_n_directions": 720}})
+
+
+def test_ray_tracing_block_rejected_under_raven(tmp_path: Path) -> None:
+    path = _write_raven_config(tmp_path)
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    raw["pyroomacoustics"] = {"max_order": 3, "air_absorption": False, "ray_tracing": dict(RAY_TRACING)}
+    path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    assert "pyroomacoustics no aplica al backend seleccionado render.backend=raven" in _errors(path)
+
+
 def test_partial_atmospheric_conditions_in_config(tmp_path: Path, pra_installed: None) -> None:
     path = write_pyroomacoustics_config(tmp_path, **{"pyroomacoustics.temperature_c": 21.0})
     with pytest.raises(ValidationError, match="temperature_c y humidity_pct"):

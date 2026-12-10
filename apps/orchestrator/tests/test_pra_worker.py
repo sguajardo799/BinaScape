@@ -9,6 +9,7 @@ import sys
 import pytest
 
 from pra_support import (
+    RAY_TRACING,
     make_runtime_manifest,
     require_backend_dependencies,
     require_pyroomacoustics,
@@ -153,6 +154,7 @@ def test_builder_sidecar_and_wav_pass_canonical_validation(tmp_path: Path, noise
     backend = sidecar["backend"]
     assert backend["name"] == "pyroomacoustics" and backend["simulation"]["method"] == "ism"
     assert backend["simulation"]["ray_tracing"] is False and backend["simulation"]["randomized_image_sources"] is False
+    assert backend["simulation"]["ray_tracing_parameters"] is None
     assert backend["coordinate_transform"]["rotation_matrix"] == [[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]]
     assert backend["coordinate_transform"]["translation_m"] == [0.0, 3.5, 0.0]
     assert all(item["scattering_applied"] is False for item in backend["materials"].values())
@@ -214,6 +216,25 @@ def test_worker_success_publishes_valid_completion_and_events(tmp_path: Path) ->
     assert sidecar["backend"]["version"] == "0.10.1" and sidecar["backend"]["simulation"]["seed_applied"] == 42
 
 
+def test_hybrid_worker_render_records_ray_tracing_provenance(tmp_path: Path) -> None:
+    require_pyroomacoustics()
+    path, manifest = make_runtime_manifest(tmp_path, ray_tracing=dict(RAY_TRACING), max_order=3)
+    attempt = RenderAttempt(path, tmp_path / "attempts")
+    completed = _run(worker_command(attempt))
+    assert completed.returncode == 0, completed.stderr
+    result = validate_render(variant_paths_for(path, manifest), metadata_required=True, canonical=True)
+    assert result.validity == "valid", result.as_record()
+    simulation = result.metadata["backend"]["simulation"]
+    assert simulation["method"] == "ism_ray_tracing_hybrid"
+    assert simulation["ray_tracing"] is True and simulation["randomized_image_sources"] is False
+    assert simulation["ray_tracing_parameters"] == {k: v for k, v in RAY_TRACING.items() if k != "enabled"}
+    assert simulation["max_order"] == 3 and simulation["effective_max_order"] == 3
+    assert all(item["scattering_applied"] is True for item in result.metadata["backend"]["materials"].values())
+    assert result.metadata["summary"]["room"]["reverberation"]["valid_band_count"] == 10
+    # The ray-traced tail extends the RIR well past what order-3 image sources reach.
+    assert min(min(row) for row in result.metadata["backend"]["rir"]["lengths_samples"]) > 0.25 * FS
+
+
 def test_worker_invalid_snapshot_publishes_failure(tmp_path: Path) -> None:
     require_pyroomacoustics()
     path, manifest = make_runtime_manifest(tmp_path)
@@ -241,6 +262,35 @@ def test_worker_rejects_unknown_geometry_and_bad_coefficients(tmp_path: Path, mu
     attempt = RenderAttempt(path, tmp_path / "attempts")
     assert _run(worker_command(attempt)).returncode != 0
     assert text in json.loads(attempt.failure_path.read_text(encoding="utf-8"))["error"]["message"]
+
+
+@pytest.mark.parametrize("block, field", [
+    ({k: v for k, v in RAY_TRACING.items() if k != "n_rays"}, "n_rays"),
+    ({**RAY_TRACING, "n_rays": 0}, "n_rays"),
+    ({**RAY_TRACING, "n_rays": 1.0}, "n_rays"),
+    ({**RAY_TRACING, "receiver_radius_m": 0.0}, "receiver_radius_m"),
+    ({**RAY_TRACING, "time_threshold_s": None}, "time_threshold_s"),
+    ({**RAY_TRACING, "histogram_bin_s": -0.004}, "histogram_bin_s"),
+    ({**RAY_TRACING, "energy_threshold": 1.0}, "energy_threshold"),
+    ({**RAY_TRACING, "enabled": "true"}, "enabled"),
+])
+def test_worker_rejects_invalid_ray_tracing_parameters(tmp_path: Path, block: dict, field: str) -> None:
+    require_pyroomacoustics()
+    path, manifest = make_runtime_manifest(tmp_path, ray_tracing=block)
+    attempt = RenderAttempt(path, tmp_path / "attempts")
+    completed = _run(worker_command(attempt))
+    assert completed.returncode != 0 and not attempt.completion_path.exists()
+    attempt.record["exit_code"] = completed.returncode
+    assert inspect_failure(attempt.record) == {"status": "valid", "issues": [], "category": "invalid_input"}
+    message = json.loads(attempt.failure_path.read_text(encoding="utf-8"))["error"]["message"]
+    assert f"render.backend_parameters.ray_tracing.{field}" in message
+    assert not Path(manifest["render"]["output_wav_path"]).exists()
+    assert not Path(manifest["render"]["output_metadata_path"]).exists()
+
+
+def test_disabled_ray_tracing_block_needs_no_parameters(tmp_path: Path) -> None:
+    path, manifest = make_runtime_manifest(tmp_path, ray_tracing={"enabled": False})
+    assert load_render_job(manifest).parameters["ray_tracing"] == {"enabled": False}
 
 
 def test_worker_injected_exception_exits_non_zero_without_completion(tmp_path: Path) -> None:
@@ -300,6 +350,38 @@ def test_two_worker_processes_are_byte_identical(tmp_path: Path) -> None:
 
 
 # --- scenario coverage additions ------------------------------------------------------------
+
+def _hybrid_render_hashes(tmp_path: Path, seed: int, runs: int) -> list[tuple[str, dict]]:
+    path, manifest = make_runtime_manifest(tmp_path, ray_tracing=dict(RAY_TRACING), max_order=3, seed=seed,
+                                           air_absorption=True)
+    wav = Path(manifest["render"]["output_wav_path"])
+    metadata = Path(manifest["render"]["output_metadata_path"])
+    observed = []
+    for run in range(runs):
+        attempt = RenderAttempt(path, tmp_path / f"attempts_{run}")
+        completed = _run(worker_command(attempt))
+        assert completed.returncode == 0, completed.stderr
+        observed.append((hashlib.sha256(wav.read_bytes()).hexdigest(), json.loads(metadata.read_text(encoding="utf-8"))))
+        wav.unlink()
+        metadata.unlink()
+    return observed
+
+
+def test_two_hybrid_worker_processes_are_byte_identical(tmp_path: Path) -> None:
+    require_pyroomacoustics()
+    first, second = _hybrid_render_hashes(tmp_path, seed=42, runs=2)
+    assert first[0] == second[0]
+    assert first[1] == second[1]
+
+
+def test_hybrid_seed_changes_stochastic_tail(tmp_path: Path) -> None:
+    require_pyroomacoustics()
+    [(hash_a, sidecar_a)] = _hybrid_render_hashes(tmp_path / "a", seed=42, runs=1)
+    [(hash_b, sidecar_b)] = _hybrid_render_hashes(tmp_path / "b", seed=43, runs=1)
+    assert hash_a != hash_b
+    assert sidecar_a["backend"]["simulation"]["seed_applied"] == 42
+    assert sidecar_b["backend"]["simulation"]["seed_applied"] == 43
+
 
 def test_eight_channel_worker_output_with_gain_offset_duration(tmp_path: Path) -> None:
     """circular-microphone-array "Eight-channel output" through the real worker."""

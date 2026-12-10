@@ -12,12 +12,14 @@ from acoustic_orchestrator.backends.pyroomacoustics.materials import convert_sur
 from acoustic_orchestrator.backends.pyroomacoustics.room_geometry import build_room_description  # noqa: E402
 from acoustic_orchestrator.backends.pyroomacoustics.simulation import (  # noqa: E402
     IsmParameters,
+    RayTracingParameters,
     build_room,
     compute_rirs,
     effective_max_order,
     runtime_timing,
     seed_package,
 )
+from acoustic_orchestrator.backends.pyroomacoustics.t30 import measure_t30  # noqa: E402
 from acoustic_orchestrator.experiment.geometry import (  # noqa: E402
     build_l_shape_footprint,
     build_shoebox_footprint,
@@ -136,3 +138,71 @@ def test_negative_seed_is_mapped_deterministically() -> None:
     first = pra.random.get_rng().integers(1 << 30)
     seed_package(-1)
     assert pra.random.get_rng().integers(1 << 30) == first
+
+
+# --- hybrid ISM + ray tracing (pyroomacoustics-hybrid-ray-tracing 4.1, 4.4) -------------------
+
+HYBRID = RayTracingParameters(n_rays=10000, receiver_radius_m=0.5, energy_threshold=1e-7, time_threshold_s=3.0,
+                              histogram_bin_s=0.004)
+
+
+def _uniform_l_shape(absorption: float) -> tuple[dict, dict, dict]:
+    room = _room("l_shape", distinct=False)
+    for surface in room["acoustic_surfaces"].values():
+        surface["effective_absorption"] = [absorption] * 31
+        surface["effective_scattering"] = [0.1] * 31
+    description = build_room_description(room)
+    materials = convert_surface_materials(room, [*description["wall_surface_ids"], "floor", "ceiling"])
+    return room, description, materials
+
+
+def _sabine_s(footprint: list, height_m: float, absorption: float) -> float:
+    x, z = np.array(footprint, dtype=float).T
+    area = 0.5 * abs(np.dot(x, np.roll(z, 1)) - np.dot(z, np.roll(x, 1)))
+    perimeter = float(np.sum(np.hypot(np.diff(np.append(x, x[0])), np.diff(np.append(z, z[0])))))
+    surface = 2 * area + perimeter * height_m
+    return 0.161 * area * height_m / (absorption * surface)
+
+
+def test_hybrid_parameters_enable_ray_tracing_only_when_set() -> None:
+    _, description, materials = _uniform_l_shape(0.15)
+    hybrid = build_room(description, materials, IsmParameters(3, 3, False, ray_tracing=HYBRID), FS)
+    assert hybrid.simulator_state["rt_needed"] is True and hybrid.simulator_state["random_ism_needed"] is False
+    assert hybrid.max_order == 3
+    assert hybrid.rt_args["n_rays"] == 10000 and hybrid.rt_args["receiver_radius"] == 0.5
+    assert hybrid.rt_args["energy_thres"] == 1e-7 and hybrid.rt_args["time_thres"] == 3.0
+    # The package quantizes the histogram bin to whole samples (176 / 44100 s).
+    assert hybrid.rt_args["hist_bin_size"] == pytest.approx(0.004, abs=1 / FS)
+    assert IsmParameters(3, 3, False).method == "ism"
+    assert IsmParameters(3, 3, False, ray_tracing=HYBRID).method == "ism_ray_tracing_hybrid"
+    assert RayTracingParameters.from_manifest({"enabled": False}) is None
+    assert RayTracingParameters.from_manifest(None) is None
+
+
+def test_extruded_room_reaches_valid_decay_under_hybrid_simulation() -> None:
+    room, description, materials = _uniform_l_shape(0.15)
+    t = description["translation_m"]
+    seed_package(7)
+    built = build_room(description, materials, IsmParameters(3, 3, False, ray_tracing=HYBRID), FS)
+    mics = [public_to_backend(p, t) for p in ([3.0, 1.55, 2.0], [3.05, 1.55, 2.0], [3.0, 1.55, 2.05])]
+    rirs = compute_rirs(built, [public_to_backend([1.2, 1.5, 1.0], t)], mics)
+    descriptor, _ = measure_t30(rirs, FS)
+    assert descriptor["valid_band_count"] == 10 and descriptor["status"] == "estimated"
+    bands = dict(zip(descriptor["band_frequencies_hz"], descriptor["t30_s"], strict=True))
+    measured = float(np.mean([bands[f] for f in (125, 250, 500, 1000, 2000, 4000)]))
+    sabine = _sabine_s(room["geometry"]["footprint_vertices_m"], 2.7, 0.15)
+    assert measured == pytest.approx(sabine, rel=0.25)
+
+
+def test_direct_path_arrival_under_hybrid_simulation() -> None:
+    _, description, materials = _uniform_l_shape(0.15)
+    t = description["translation_m"]
+    seed_package(11)
+    built = build_room(description, materials, IsmParameters(3, 3, False, ray_tracing=HYBRID), FS)
+    # Source and mic 2.0 m apart at 1.2 m height: the first (floor) reflection travels
+    # sqrt(2.0^2 + 2.4^2) = 3.12 m, ~3 ms later. Positions are deliberately asymmetric: at mid-height
+    # and equal wall distances several image paths coincide and their sum can exceed the direct peak.
+    source, mic = public_to_backend([3.5, 1.2, 2.0], t), public_to_backend([1.5, 1.2, 2.0], t)
+    rir = compute_rirs(built, [source], [mic])[0][0]
+    delay = runtime_timing(built)["global_delay_samples"]
+    assert abs(int(np.argmax(np.abs(rir))) - (round(2.0 / built.c * FS) + delay)) <= 1

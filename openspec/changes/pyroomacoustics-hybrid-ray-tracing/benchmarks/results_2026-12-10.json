@@ -1,0 +1,1919 @@
+[
+  {
+    "geometry": "shoebox",
+    "max_order": 2,
+    "n_rays": 5000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 4.969000000040978,
+      "max": 9.405999999959022
+    },
+    "rir_length_s": {
+      "median": 1.1303401360544219,
+      "max": 2.132063492063492
+    },
+    "measured_over_sabine": {
+      "median": 1.0497027042727078,
+      "min": 0.7091422903409401,
+      "max": 1.4604637758182772
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.315,
+        "measured_mean_t30_s": 0.269
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.739,
+        "measured_mean_t30_s": 0.524
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.845,
+        "measured_mean_t30_s": 1.082
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.506,
+        "measured_mean_t30_s": 0.707
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.255,
+        "measured_mean_t30_s": 0.231
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.453,
+        "measured_mean_t30_s": 0.497
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.846,
+        "measured_mean_t30_s": 0.848
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.524,
+        "measured_mean_t30_s": 0.505
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.631,
+        "measured_mean_t30_s": 0.922
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.473,
+        "measured_mean_t30_s": 0.598
+      }
+    },
+    "batch_elapsed_s": 14.4,
+    "error": null
+  },
+  {
+    "geometry": "shoebox",
+    "max_order": 2,
+    "n_rays": 10000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 6.116999999969266,
+      "max": 11.672000000020489
+    },
+    "rir_length_s": {
+      "median": 1.2161451247165533,
+      "max": 2.3156462585034014
+    },
+    "measured_over_sabine": {
+      "median": 1.025070232083171,
+      "min": 0.6922828927029531,
+      "max": 1.4096475816267124
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.315,
+        "measured_mean_t30_s": 0.267
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.739,
+        "measured_mean_t30_s": 0.511
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.845,
+        "measured_mean_t30_s": 1.077
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.506,
+        "measured_mean_t30_s": 0.702
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.255,
+        "measured_mean_t30_s": 0.226
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.453,
+        "measured_mean_t30_s": 0.48
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.846,
+        "measured_mean_t30_s": 0.838
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.524,
+        "measured_mean_t30_s": 0.511
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.631,
+        "measured_mean_t30_s": 0.89
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.473,
+        "measured_mean_t30_s": 0.626
+      }
+    },
+    "batch_elapsed_s": 17.5,
+    "error": null
+  },
+  {
+    "geometry": "shoebox",
+    "max_order": 2,
+    "n_rays": 20000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 7.047000000020489,
+      "max": 13.719000000040978
+    },
+    "rir_length_s": {
+      "median": 1.2161451247165533,
+      "max": 2.3156462585034014
+    },
+    "measured_over_sabine": {
+      "median": 1.0399047635478738,
+      "min": 0.7042701214359165,
+      "max": 1.3943209844099653
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.315,
+        "measured_mean_t30_s": 0.27
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.739,
+        "measured_mean_t30_s": 0.52
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.845,
+        "measured_mean_t30_s": 1.068
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.506,
+        "measured_mean_t30_s": 0.693
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.255,
+        "measured_mean_t30_s": 0.23
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.453,
+        "measured_mean_t30_s": 0.486
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.846,
+        "measured_mean_t30_s": 0.852
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.524,
+        "measured_mean_t30_s": 0.506
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.631,
+        "measured_mean_t30_s": 0.88
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.473,
+        "measured_mean_t30_s": 0.613
+      }
+    },
+    "batch_elapsed_s": 19.3,
+    "error": null
+  },
+  {
+    "geometry": "shoebox",
+    "max_order": 3,
+    "n_rays": 5000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 5.227000000013504,
+      "max": 9.672000000020489
+    },
+    "rir_length_s": {
+      "median": 1.1303401360544219,
+      "max": 2.132063492063492
+    },
+    "measured_over_sabine": {
+      "median": 1.0519254182429871,
+      "min": 0.7094347750578075,
+      "max": 1.4686695287205116
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.315,
+        "measured_mean_t30_s": 0.269
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.739,
+        "measured_mean_t30_s": 0.524
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.845,
+        "measured_mean_t30_s": 1.084
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.506,
+        "measured_mean_t30_s": 0.708
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.255,
+        "measured_mean_t30_s": 0.232
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.453,
+        "measured_mean_t30_s": 0.499
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.846,
+        "measured_mean_t30_s": 0.848
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.524,
+        "measured_mean_t30_s": 0.506
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.631,
+        "measured_mean_t30_s": 0.927
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.473,
+        "measured_mean_t30_s": 0.599
+      }
+    },
+    "batch_elapsed_s": 14.7,
+    "error": null
+  },
+  {
+    "geometry": "shoebox",
+    "max_order": 3,
+    "n_rays": 10000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 5.9060000000172295,
+      "max": 10.96799999999348
+    },
+    "rir_length_s": {
+      "median": 1.2161451247165533,
+      "max": 2.3156462585034014
+    },
+    "measured_over_sabine": {
+      "median": 1.0279130061138881,
+      "min": 0.6911419667732877,
+      "max": 1.416808395917028
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.315,
+        "measured_mean_t30_s": 0.266
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.739,
+        "measured_mean_t30_s": 0.511
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.845,
+        "measured_mean_t30_s": 1.079
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.506,
+        "measured_mean_t30_s": 0.703
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.255,
+        "measured_mean_t30_s": 0.226
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.453,
+        "measured_mean_t30_s": 0.482
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.846,
+        "measured_mean_t30_s": 0.838
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.524,
+        "measured_mean_t30_s": 0.511
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.631,
+        "measured_mean_t30_s": 0.895
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.473,
+        "measured_mean_t30_s": 0.626
+      }
+    },
+    "batch_elapsed_s": 15.9,
+    "error": null
+  },
+  {
+    "geometry": "shoebox",
+    "max_order": 3,
+    "n_rays": 20000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 6.4064999999827705,
+      "max": 13.39000000001397
+    },
+    "rir_length_s": {
+      "median": 1.2161451247165533,
+      "max": 2.3156462585034014
+    },
+    "measured_over_sabine": {
+      "median": 1.0423450227785005,
+      "min": 0.7058242944587153,
+      "max": 1.3987474846400285
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.315,
+        "measured_mean_t30_s": 0.27
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.739,
+        "measured_mean_t30_s": 0.521
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.845,
+        "measured_mean_t30_s": 1.069
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.506,
+        "measured_mean_t30_s": 0.696
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.255,
+        "measured_mean_t30_s": 0.231
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.453,
+        "measured_mean_t30_s": 0.488
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.846,
+        "measured_mean_t30_s": 0.853
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.524,
+        "measured_mean_t30_s": 0.508
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.631,
+        "measured_mean_t30_s": 0.883
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.473,
+        "measured_mean_t30_s": 0.614
+      }
+    },
+    "batch_elapsed_s": 18.4,
+    "error": null
+  },
+  {
+    "geometry": "shoebox",
+    "max_order": 4,
+    "n_rays": 5000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 6.015500000037719,
+      "max": 11.094000000040978
+    },
+    "rir_length_s": {
+      "median": 1.1303401360544219,
+      "max": 2.132063492063492
+    },
+    "measured_over_sabine": {
+      "median": 1.0548530187409133,
+      "min": 0.7091121283510555,
+      "max": 1.4748734744991112
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.315,
+        "measured_mean_t30_s": 0.27
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.739,
+        "measured_mean_t30_s": 0.524
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.845,
+        "measured_mean_t30_s": 1.085
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.506,
+        "measured_mean_t30_s": 0.708
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.255,
+        "measured_mean_t30_s": 0.231
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.453,
+        "measured_mean_t30_s": 0.501
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.846,
+        "measured_mean_t30_s": 0.848
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.524,
+        "measured_mean_t30_s": 0.506
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.631,
+        "measured_mean_t30_s": 0.931
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.473,
+        "measured_mean_t30_s": 0.597
+      }
+    },
+    "batch_elapsed_s": 16.2,
+    "error": null
+  },
+  {
+    "geometry": "shoebox",
+    "max_order": 4,
+    "n_rays": 10000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 6.4139999999897555,
+      "max": 12.766000000061467
+    },
+    "rir_length_s": {
+      "median": 1.2161451247165533,
+      "max": 2.3156462585034014
+    },
+    "measured_over_sabine": {
+      "median": 1.030806572182193,
+      "min": 0.6908491965870849,
+      "max": 1.4220189440064663
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.315,
+        "measured_mean_t30_s": 0.266
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.739,
+        "measured_mean_t30_s": 0.51
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.845,
+        "measured_mean_t30_s": 1.081
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.506,
+        "measured_mean_t30_s": 0.706
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.255,
+        "measured_mean_t30_s": 0.226
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.453,
+        "measured_mean_t30_s": 0.485
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.846,
+        "measured_mean_t30_s": 0.839
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.524,
+        "measured_mean_t30_s": 0.511
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.631,
+        "measured_mean_t30_s": 0.898
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.473,
+        "measured_mean_t30_s": 0.628
+      }
+    },
+    "batch_elapsed_s": 17.9,
+    "error": null
+  },
+  {
+    "geometry": "shoebox",
+    "max_order": 4,
+    "n_rays": 20000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 6.913500000024214,
+      "max": 13.827999999979511
+    },
+    "rir_length_s": {
+      "median": 1.2161451247165533,
+      "max": 2.3156462585034014
+    },
+    "measured_over_sabine": {
+      "median": 1.04502063179575,
+      "min": 0.7049291020492625,
+      "max": 1.4061475229591196
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.315,
+        "measured_mean_t30_s": 0.27
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.739,
+        "measured_mean_t30_s": 0.521
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.845,
+        "measured_mean_t30_s": 1.072
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.506,
+        "measured_mean_t30_s": 0.697
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.255,
+        "measured_mean_t30_s": 0.231
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.453,
+        "measured_mean_t30_s": 0.49
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.846,
+        "measured_mean_t30_s": 0.853
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.524,
+        "measured_mean_t30_s": 0.507
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.631,
+        "measured_mean_t30_s": 0.888
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.473,
+        "measured_mean_t30_s": 0.615
+      }
+    },
+    "batch_elapsed_s": 19.9,
+    "error": null
+  },
+  {
+    "geometry": "trapezoid",
+    "max_order": 2,
+    "n_rays": 5000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 6.922000000020489,
+      "max": 9.593999999924563
+    },
+    "rir_length_s": {
+      "median": 0.9886621315192743,
+      "max": 1.8327437641723356
+    },
+    "measured_over_sabine": {
+      "median": 0.9547285255590907,
+      "min": 0.6818464970881092,
+      "max": 1.1838879188003766
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.308,
+        "measured_mean_t30_s": 0.26
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.752,
+        "measured_mean_t30_s": 0.717
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.802,
+        "measured_mean_t30_s": 0.79
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.579,
+        "measured_mean_t30_s": 0.537
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.21,
+        "measured_mean_t30_s": 0.143
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.477,
+        "measured_mean_t30_s": 0.513
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.86,
+        "measured_mean_t30_s": 0.821
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.573,
+        "measured_mean_t30_s": 0.515
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.626,
+        "measured_mean_t30_s": 0.702
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.452,
+        "measured_mean_t30_s": 0.535
+      }
+    },
+    "batch_elapsed_s": 15.6,
+    "error": null
+  },
+  {
+    "geometry": "trapezoid",
+    "max_order": 2,
+    "n_rays": 10000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 8.413500000024214,
+      "max": 10.937000000034459
+    },
+    "rir_length_s": {
+      "median": 1.1243537414965985,
+      "max": 1.7369614512471656
+    },
+    "measured_over_sabine": {
+      "median": 0.9429395859541806,
+      "min": 0.6948501317502037,
+      "max": 1.1889897328154806
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.308,
+        "measured_mean_t30_s": 0.271
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.752,
+        "measured_mean_t30_s": 0.713
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.802,
+        "measured_mean_t30_s": 0.78
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.579,
+        "measured_mean_t30_s": 0.536
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.21,
+        "measured_mean_t30_s": 0.146
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.477,
+        "measured_mean_t30_s": 0.499
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.86,
+        "measured_mean_t30_s": 0.806
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.573,
+        "measured_mean_t30_s": 0.515
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.626,
+        "measured_mean_t30_s": 0.703
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.452,
+        "measured_mean_t30_s": 0.537
+      }
+    },
+    "batch_elapsed_s": 18.0,
+    "error": null
+  },
+  {
+    "geometry": "trapezoid",
+    "max_order": 2,
+    "n_rays": 20000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 9.757999999972526,
+      "max": 13.812000000034459
+    },
+    "rir_length_s": {
+      "median": 1.0664852607709752,
+      "max": 1.7369614512471656
+    },
+    "measured_over_sabine": {
+      "median": 0.953990751052475,
+      "min": 0.7135864738581168,
+      "max": 1.1756054902357513
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.308,
+        "measured_mean_t30_s": 0.263
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.752,
+        "measured_mean_t30_s": 0.711
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.802,
+        "measured_mean_t30_s": 0.783
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.579,
+        "measured_mean_t30_s": 0.532
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.21,
+        "measured_mean_t30_s": 0.15
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.477,
+        "measured_mean_t30_s": 0.503
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.86,
+        "measured_mean_t30_s": 0.827
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.573,
+        "measured_mean_t30_s": 0.517
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.626,
+        "measured_mean_t30_s": 0.692
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.452,
+        "measured_mean_t30_s": 0.531
+      }
+    },
+    "batch_elapsed_s": 20.6,
+    "error": null
+  },
+  {
+    "geometry": "trapezoid",
+    "max_order": 3,
+    "n_rays": 5000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 7.0389999999897555,
+      "max": 9.672000000020489
+    },
+    "rir_length_s": {
+      "median": 0.9886621315192743,
+      "max": 1.8327437641723356
+    },
+    "measured_over_sabine": {
+      "median": 0.9549096919194119,
+      "min": 0.6866868742798858,
+      "max": 1.1867084179248144
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.308,
+        "measured_mean_t30_s": 0.26
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.752,
+        "measured_mean_t30_s": 0.718
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.802,
+        "measured_mean_t30_s": 0.791
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.579,
+        "measured_mean_t30_s": 0.537
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.21,
+        "measured_mean_t30_s": 0.144
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.477,
+        "measured_mean_t30_s": 0.513
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.86,
+        "measured_mean_t30_s": 0.821
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.573,
+        "measured_mean_t30_s": 0.517
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.626,
+        "measured_mean_t30_s": 0.703
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.452,
+        "measured_mean_t30_s": 0.536
+      }
+    },
+    "batch_elapsed_s": 15.8,
+    "error": null
+  },
+  {
+    "geometry": "trapezoid",
+    "max_order": 3,
+    "n_rays": 10000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 8.336000000010245,
+      "max": 10.65700000000652
+    },
+    "rir_length_s": {
+      "median": 1.1243537414965985,
+      "max": 1.7369614512471656
+    },
+    "measured_over_sabine": {
+      "median": 0.9436691983299286,
+      "min": 0.6936152586338196,
+      "max": 1.1942952197414116
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.308,
+        "measured_mean_t30_s": 0.272
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.752,
+        "measured_mean_t30_s": 0.713
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.802,
+        "measured_mean_t30_s": 0.78
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.579,
+        "measured_mean_t30_s": 0.536
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.21,
+        "measured_mean_t30_s": 0.146
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.477,
+        "measured_mean_t30_s": 0.5
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.86,
+        "measured_mean_t30_s": 0.807
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.573,
+        "measured_mean_t30_s": 0.515
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.626,
+        "measured_mean_t30_s": 0.703
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.452,
+        "measured_mean_t30_s": 0.54
+      }
+    },
+    "batch_elapsed_s": 17.4,
+    "error": null
+  },
+  {
+    "geometry": "trapezoid",
+    "max_order": 3,
+    "n_rays": 20000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 10.25,
+      "max": 14.125
+    },
+    "rir_length_s": {
+      "median": 1.0664852607709752,
+      "max": 1.7369614512471656
+    },
+    "measured_over_sabine": {
+      "median": 0.9560015771935775,
+      "min": 0.7161565723491277,
+      "max": 1.1785737501508222
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.308,
+        "measured_mean_t30_s": 0.262
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.752,
+        "measured_mean_t30_s": 0.714
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.802,
+        "measured_mean_t30_s": 0.784
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.579,
+        "measured_mean_t30_s": 0.533
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.21,
+        "measured_mean_t30_s": 0.15
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.477,
+        "measured_mean_t30_s": 0.505
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.86,
+        "measured_mean_t30_s": 0.828
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.573,
+        "measured_mean_t30_s": 0.519
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.626,
+        "measured_mean_t30_s": 0.694
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.452,
+        "measured_mean_t30_s": 0.533
+      }
+    },
+    "batch_elapsed_s": 23.6,
+    "error": null
+  },
+  {
+    "geometry": "trapezoid",
+    "max_order": 4,
+    "n_rays": 5000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 7.2735000000102445,
+      "max": 10.405999999959022
+    },
+    "rir_length_s": {
+      "median": 0.9886621315192743,
+      "max": 1.8327437641723356
+    },
+    "measured_over_sabine": {
+      "median": 0.9558659663900289,
+      "min": 0.6981730670531372,
+      "max": 1.187797665659159
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.308,
+        "measured_mean_t30_s": 0.26
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.752,
+        "measured_mean_t30_s": 0.719
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.802,
+        "measured_mean_t30_s": 0.789
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.579,
+        "measured_mean_t30_s": 0.538
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.21,
+        "measured_mean_t30_s": 0.147
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.477,
+        "measured_mean_t30_s": 0.514
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.86,
+        "measured_mean_t30_s": 0.822
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.573,
+        "measured_mean_t30_s": 0.518
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.626,
+        "measured_mean_t30_s": 0.703
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.452,
+        "measured_mean_t30_s": 0.537
+      }
+    },
+    "batch_elapsed_s": 16.6,
+    "error": null
+  },
+  {
+    "geometry": "trapezoid",
+    "max_order": 4,
+    "n_rays": 10000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 8.570500000030734,
+      "max": 11.233999999938533
+    },
+    "rir_length_s": {
+      "median": 1.1243537414965985,
+      "max": 1.7369614512471656
+    },
+    "measured_over_sabine": {
+      "median": 0.9448124479633901,
+      "min": 0.6980349814980992,
+      "max": 1.1987431995410205
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.308,
+        "measured_mean_t30_s": 0.272
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.752,
+        "measured_mean_t30_s": 0.715
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.802,
+        "measured_mean_t30_s": 0.779
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.579,
+        "measured_mean_t30_s": 0.536
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.21,
+        "measured_mean_t30_s": 0.147
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.477,
+        "measured_mean_t30_s": 0.502
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.86,
+        "measured_mean_t30_s": 0.807
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.573,
+        "measured_mean_t30_s": 0.515
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.626,
+        "measured_mean_t30_s": 0.703
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.452,
+        "measured_mean_t30_s": 0.542
+      }
+    },
+    "batch_elapsed_s": 18.0,
+    "error": null
+  },
+  {
+    "geometry": "trapezoid",
+    "max_order": 4,
+    "n_rays": 20000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 10.28100000001723,
+      "max": 14.609000000054948
+    },
+    "rir_length_s": {
+      "median": 1.0664852607709752,
+      "max": 1.7369614512471656
+    },
+    "measured_over_sabine": {
+      "median": 0.9554133576881483,
+      "min": 0.7322677499517167,
+      "max": 1.1805150308600414
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.308,
+        "measured_mean_t30_s": 0.263
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.752,
+        "measured_mean_t30_s": 0.713
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.802,
+        "measured_mean_t30_s": 0.782
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.579,
+        "measured_mean_t30_s": 0.534
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.21,
+        "measured_mean_t30_s": 0.154
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.477,
+        "measured_mean_t30_s": 0.506
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.86,
+        "measured_mean_t30_s": 0.828
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.573,
+        "measured_mean_t30_s": 0.518
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.626,
+        "measured_mean_t30_s": 0.693
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.452,
+        "measured_mean_t30_s": 0.534
+      }
+    },
+    "batch_elapsed_s": 21.6,
+    "error": null
+  },
+  {
+    "geometry": "l_shape",
+    "max_order": 2,
+    "n_rays": 5000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 7.04649999999674,
+      "max": 11.60999999998603
+    },
+    "rir_length_s": {
+      "median": 1.1183673469387756,
+      "max": 2.0602267573696147
+    },
+    "measured_over_sabine": {
+      "median": 1.0996647048510213,
+      "min": 0.8560211553822366,
+      "max": 1.2409725107298053
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.331,
+        "measured_mean_t30_s": 0.283
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.785,
+        "measured_mean_t30_s": 0.965
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.851,
+        "measured_mean_t30_s": 0.846
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.537,
+        "measured_mean_t30_s": 0.536
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.285,
+        "measured_mean_t30_s": 0.347
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.458,
+        "measured_mean_t30_s": 0.568
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.816,
+        "measured_mean_t30_s": 0.889
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.519,
+        "measured_mean_t30_s": 0.548
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.652,
+        "measured_mean_t30_s": 0.759
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.415,
+        "measured_mean_t30_s": 0.46
+      }
+    },
+    "batch_elapsed_s": 18.0,
+    "error": null
+  },
+  {
+    "geometry": "l_shape",
+    "max_order": 2,
+    "n_rays": 10000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 8.547000000020489,
+      "max": 14.594000000040978
+    },
+    "rir_length_s": {
+      "median": 1.0804535147392291,
+      "max": 1.960453514739229
+    },
+    "measured_over_sabine": {
+      "median": 1.0991895902875393,
+      "min": 0.8415870737529562,
+      "max": 1.257852457624171
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.331,
+        "measured_mean_t30_s": 0.278
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.785,
+        "measured_mean_t30_s": 0.962
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.851,
+        "measured_mean_t30_s": 0.835
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.537,
+        "measured_mean_t30_s": 0.524
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.285,
+        "measured_mean_t30_s": 0.358
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.458,
+        "measured_mean_t30_s": 0.576
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.816,
+        "measured_mean_t30_s": 0.892
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.519,
+        "measured_mean_t30_s": 0.561
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.652,
+        "measured_mean_t30_s": 0.748
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.415,
+        "measured_mean_t30_s": 0.459
+      }
+    },
+    "batch_elapsed_s": 20.8,
+    "error": null
+  },
+  {
+    "geometry": "l_shape",
+    "max_order": 2,
+    "n_rays": 20000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 11.288999999989755,
+      "max": 21.45400000002701
+    },
+    "rir_length_s": {
+      "median": 1.136326530612245,
+      "max": 2.223854875283447
+    },
+    "measured_over_sabine": {
+      "median": 1.1124181159298248,
+      "min": 0.8472309422556208,
+      "max": 1.2692442023018031
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.331,
+        "measured_mean_t30_s": 0.28
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.785,
+        "measured_mean_t30_s": 0.98
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.851,
+        "measured_mean_t30_s": 0.852
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.537,
+        "measured_mean_t30_s": 0.532
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.285,
+        "measured_mean_t30_s": 0.353
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.458,
+        "measured_mean_t30_s": 0.581
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.816,
+        "measured_mean_t30_s": 0.899
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.519,
+        "measured_mean_t30_s": 0.556
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.652,
+        "measured_mean_t30_s": 0.75
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.415,
+        "measured_mean_t30_s": 0.466
+      }
+    },
+    "batch_elapsed_s": 27.7,
+    "error": null
+  },
+  {
+    "geometry": "l_shape",
+    "max_order": 3,
+    "n_rays": 5000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 7.874999999941792,
+      "max": 12.812000000034459
+    },
+    "rir_length_s": {
+      "median": 1.1183673469387756,
+      "max": 2.0602267573696147
+    },
+    "measured_over_sabine": {
+      "median": 1.1019110117031912,
+      "min": 0.852048766869701,
+      "max": 1.2420694900221705
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.331,
+        "measured_mean_t30_s": 0.282
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.785,
+        "measured_mean_t30_s": 0.968
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.851,
+        "measured_mean_t30_s": 0.846
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.537,
+        "measured_mean_t30_s": 0.537
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.285,
+        "measured_mean_t30_s": 0.35
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.458,
+        "measured_mean_t30_s": 0.569
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.816,
+        "measured_mean_t30_s": 0.891
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.519,
+        "measured_mean_t30_s": 0.548
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.652,
+        "measured_mean_t30_s": 0.76
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.415,
+        "measured_mean_t30_s": 0.461
+      }
+    },
+    "batch_elapsed_s": 19.4,
+    "error": null
+  },
+  {
+    "geometry": "l_shape",
+    "max_order": 3,
+    "n_rays": 10000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 9.007999999972526,
+      "max": 15.687999999965541
+    },
+    "rir_length_s": {
+      "median": 1.0804535147392291,
+      "max": 1.960453514739229
+    },
+    "measured_over_sabine": {
+      "median": 1.1008232357880474,
+      "min": 0.8388599966290504,
+      "max": 1.2683834364284612
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.331,
+        "measured_mean_t30_s": 0.278
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.785,
+        "measured_mean_t30_s": 0.963
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.851,
+        "measured_mean_t30_s": 0.836
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.537,
+        "measured_mean_t30_s": 0.524
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.285,
+        "measured_mean_t30_s": 0.362
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.458,
+        "measured_mean_t30_s": 0.578
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.816,
+        "measured_mean_t30_s": 0.892
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.519,
+        "measured_mean_t30_s": 0.561
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.652,
+        "measured_mean_t30_s": 0.749
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.415,
+        "measured_mean_t30_s": 0.46
+      }
+    },
+    "batch_elapsed_s": 22.4,
+    "error": null
+  },
+  {
+    "geometry": "l_shape",
+    "max_order": 3,
+    "n_rays": 20000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 13.507500000006985,
+      "max": 24.625
+    },
+    "rir_length_s": {
+      "median": 1.136326530612245,
+      "max": 2.223854875283447
+    },
+    "measured_over_sabine": {
+      "median": 1.1137344975517207,
+      "min": 0.8441228431208818,
+      "max": 1.2716556222181463
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.331,
+        "measured_mean_t30_s": 0.279
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.785,
+        "measured_mean_t30_s": 0.981
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.851,
+        "measured_mean_t30_s": 0.852
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.537,
+        "measured_mean_t30_s": 0.532
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.285,
+        "measured_mean_t30_s": 0.353
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.458,
+        "measured_mean_t30_s": 0.582
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.816,
+        "measured_mean_t30_s": 0.9
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.519,
+        "measured_mean_t30_s": 0.556
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.652,
+        "measured_mean_t30_s": 0.75
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.415,
+        "measured_mean_t30_s": 0.467
+      }
+    },
+    "batch_elapsed_s": 32.3,
+    "error": null
+  },
+  {
+    "geometry": "l_shape",
+    "max_order": 4,
+    "n_rays": 5000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 7.960499999928288,
+      "max": 13.047000000020489
+    },
+    "rir_length_s": {
+      "median": 1.1183673469387756,
+      "max": 2.0602267573696147
+    },
+    "measured_over_sabine": {
+      "median": 1.1042841599858413,
+      "min": 0.8546144441935956,
+      "max": 1.2434603499387638
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.331,
+        "measured_mean_t30_s": 0.283
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.785,
+        "measured_mean_t30_s": 0.97
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.851,
+        "measured_mean_t30_s": 0.847
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.537,
+        "measured_mean_t30_s": 0.536
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.285,
+        "measured_mean_t30_s": 0.35
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.458,
+        "measured_mean_t30_s": 0.57
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.816,
+        "measured_mean_t30_s": 0.892
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.519,
+        "measured_mean_t30_s": 0.548
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.652,
+        "measured_mean_t30_s": 0.76
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.415,
+        "measured_mean_t30_s": 0.463
+      }
+    },
+    "batch_elapsed_s": 20.9,
+    "error": null
+  },
+  {
+    "geometry": "l_shape",
+    "max_order": 4,
+    "n_rays": 10000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 8.39100000000326,
+      "max": 14.812000000034459
+    },
+    "rir_length_s": {
+      "median": 1.0804535147392291,
+      "max": 1.960453514739229
+    },
+    "measured_over_sabine": {
+      "median": 1.1022827417567944,
+      "min": 0.8416585816468204,
+      "max": 1.268227185305202
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.331,
+        "measured_mean_t30_s": 0.278
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.785,
+        "measured_mean_t30_s": 0.965
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.851,
+        "measured_mean_t30_s": 0.836
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.537,
+        "measured_mean_t30_s": 0.524
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.285,
+        "measured_mean_t30_s": 0.362
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.458,
+        "measured_mean_t30_s": 0.58
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.816,
+        "measured_mean_t30_s": 0.894
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.519,
+        "measured_mean_t30_s": 0.561
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.652,
+        "measured_mean_t30_s": 0.749
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.415,
+        "measured_mean_t30_s": 0.46
+      }
+    },
+    "batch_elapsed_s": 21.5,
+    "error": null
+  },
+  {
+    "geometry": "l_shape",
+    "max_order": 4,
+    "n_rays": 20000,
+    "scenes_requested": 10,
+    "scenes_accepted": 10,
+    "scenes_t30_exhausted": 0,
+    "scenes_planning_failures": 0,
+    "canonical_attempts": 10,
+    "t30_rejections": 0,
+    "canonical_rejection_rate": 0.0,
+    "t30_valid_band_rate": 1.0,
+    "worker_attempts": 10,
+    "worker_wall_time_s": {
+      "median": 10.968499999959022,
+      "max": 20.155999999959022
+    },
+    "rir_length_s": {
+      "median": 1.136326530612245,
+      "max": 2.223854875283447
+    },
+    "measured_over_sabine": {
+      "median": 1.1158077342473642,
+      "min": 0.8448661890933845,
+      "max": 1.2743353626851477
+    },
+    "per_scene": {
+      "scene_static_0001": {
+        "sabine_mean_rt30_s": 0.331,
+        "measured_mean_t30_s": 0.28
+      },
+      "scene_static_0002": {
+        "sabine_mean_rt30_s": 0.785,
+        "measured_mean_t30_s": 0.983
+      },
+      "scene_static_0003": {
+        "sabine_mean_rt30_s": 0.851,
+        "measured_mean_t30_s": 0.853
+      },
+      "scene_static_0004": {
+        "sabine_mean_rt30_s": 0.537,
+        "measured_mean_t30_s": 0.532
+      },
+      "scene_static_0005": {
+        "sabine_mean_rt30_s": 0.285,
+        "measured_mean_t30_s": 0.353
+      },
+      "scene_static_0006": {
+        "sabine_mean_rt30_s": 0.458,
+        "measured_mean_t30_s": 0.584
+      },
+      "scene_static_0007": {
+        "sabine_mean_rt30_s": 0.816,
+        "measured_mean_t30_s": 0.9
+      },
+      "scene_static_0008": {
+        "sabine_mean_rt30_s": 0.519,
+        "measured_mean_t30_s": 0.556
+      },
+      "scene_static_0009": {
+        "sabine_mean_rt30_s": 0.652,
+        "measured_mean_t30_s": 0.75
+      },
+      "scene_static_0010": {
+        "sabine_mean_rt30_s": 0.415,
+        "measured_mean_t30_s": 0.468
+      }
+    },
+    "batch_elapsed_s": 26.1,
+    "error": null
+  }
+]

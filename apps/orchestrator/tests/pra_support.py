@@ -58,7 +58,7 @@ def make_runtime_manifest(
     absorption: float = 0.3, noise: dict | None = None, target_duration_s: float | None = 0.5,
     source_seconds: float = 0.2, seed: int = 42, room_size: tuple[float, float, float] = (4.0, 3.5, 2.7),
     sources: list[dict] | None = None, receiver_position: list[float] | None = None, receiver_yaw: float = 30.0,
-    air_absorption: bool = False, scene_id: str = "scene_static_0001",
+    air_absorption: bool = False, scene_id: str = "scene_static_0001", ray_tracing: dict | None = None,
 ) -> tuple[Path, dict]:
     """Write a valid Pyroomacoustics array runtime manifest and its source WAVs."""
     from acoustic_orchestrator.config.models import CircularArrayOutputConfig
@@ -97,6 +97,8 @@ def make_runtime_manifest(
                                "air_absorption": air_absorption, "temperature_c": None, "humidity_pct": None},
         "active_output_type": "circular_array",
     }
+    if ray_tracing is not None:
+        render["backend_parameters"]["ray_tracing"] = ray_tracing
     if target_duration_s is not None:
         render["target_duration_s"] = target_duration_s
     surfaces = {}
@@ -119,6 +121,10 @@ def make_runtime_manifest(
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return path, manifest
+
+
+RAY_TRACING = {"enabled": True, "n_rays": 2000, "receiver_radius_m": 0.5, "energy_threshold": 1e-7,
+               "time_threshold_s": 1.0, "histogram_bin_s": 0.004}
 
 
 def variant_paths_for(manifest_path: Path, manifest: dict) -> dict:

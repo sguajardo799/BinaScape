@@ -9,6 +9,7 @@ T30 block, ``batch``) and adds ``summary.render_backend`` and a top-level
 from copy import deepcopy
 
 from acoustic_orchestrator.backends.pyroomacoustics.frames import transform_metadata
+from acoustic_orchestrator.backends.pyroomacoustics.job import ray_tracing_enabled
 from acoustic_orchestrator.backends.pyroomacoustics.synthesis import PreparedSource
 from acoustic_orchestrator.pipeline.render_backends import get_render_backend
 from acoustic_orchestrator.pipeline.render_validation import _source_pose, effective_seed
@@ -43,6 +44,9 @@ def source_summary(source: dict, prepared: PreparedSource, schema_version: str) 
     }
 
 
+RAY_TRACING_FIELDS = ("n_rays", "receiver_radius_m", "energy_threshold", "time_threshold_s", "histogram_bin_s")
+
+
 def build_sidecar(*, job, prepared_sources: list[PreparedSource], num_samples: int, background_noise: dict,
                   reverberation: dict, t30_pairs: list, timing: dict, rir_lengths: list[list[int]],
                   seed_applied: int, package_version: str, effective_max_order: int) -> dict:
@@ -52,6 +56,7 @@ def build_sidecar(*, job, prepared_sources: list[PreparedSource], num_samples: i
     seed, seed_source = effective_seed(manifest)
     parameters = job.parameters
     description = job.room_description
+    hybrid = ray_tracing_enabled(parameters)
     return {
         "schema_version": schema,
         "scene_id": manifest["scene_id"],
@@ -81,7 +86,7 @@ def build_sidecar(*, job, prepared_sources: list[PreparedSource], num_samples: i
             "name": BACKEND.name,
             "version": package_version,
             "simulation": {
-                "method": "ism",
+                "method": "ism_ray_tracing_hybrid" if hybrid else "ism",
                 "max_order": parameters["max_order"],
                 "max_order_non_shoebox": parameters["max_order_non_shoebox"],
                 "effective_max_order": effective_max_order,
@@ -89,7 +94,9 @@ def build_sidecar(*, job, prepared_sources: list[PreparedSource], num_samples: i
                 "temperature_c": parameters.get("temperature_c"),
                 "humidity_pct": parameters.get("humidity_pct"),
                 "speed_of_sound_m_s": timing["speed_of_sound_m_s"],
-                "ray_tracing": False,
+                "ray_tracing": hybrid,
+                "ray_tracing_parameters": ({name: parameters["ray_tracing"][name] for name in RAY_TRACING_FIELDS}
+                                           if hybrid else None),
                 "randomized_image_sources": False,
                 "seed_applied": seed_applied,
             },

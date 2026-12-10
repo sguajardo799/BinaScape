@@ -95,7 +95,33 @@ def _parameters(render: dict) -> dict:
         raise InvalidRenderInput("render.backend_parameters temperature_c and humidity_pct must be given together")
     if temperature is not None and (not _finite(temperature) or not _finite(humidity) or not 0 <= humidity <= 100):
         raise InvalidRenderInput("render.backend_parameters temperature_c/humidity_pct invalid")
+    if "ray_tracing" in parameters:
+        _ray_tracing(parameters["ray_tracing"])
     return parameters
+
+
+def ray_tracing_enabled(parameters: dict) -> bool:
+    """Hybrid simulation is on only for an explicitly enabled block (absent = ISM only)."""
+    block = parameters.get("ray_tracing")
+    return isinstance(block, dict) and block.get("enabled") is True
+
+
+def _ray_tracing(block: object) -> None:
+    label = "render.backend_parameters.ray_tracing"
+    if not isinstance(block, dict) or type(block.get("enabled")) is not bool:
+        raise InvalidRenderInput(f"{label}.enabled must be a boolean")
+    if not block["enabled"]:
+        return
+    n_rays = block.get("n_rays")
+    if type(n_rays) is not int or n_rays < 1:
+        raise InvalidRenderInput(f"{label}.n_rays must be an integer >= 1")
+    for name in ("receiver_radius_m", "time_threshold_s", "histogram_bin_s"):
+        value = block.get(name)
+        if not _finite(value) or value <= 0:
+            raise InvalidRenderInput(f"{label}.{name} must be a finite number > 0")
+    energy = block.get("energy_threshold")
+    if not _finite(energy) or not 0 < energy < 1:
+        raise InvalidRenderInput(f"{label}.energy_threshold must be a finite number in (0, 1)")
 
 
 def _microphone_order(item: object) -> int:
@@ -160,7 +186,7 @@ def load_render_job(manifest: dict) -> RenderJob:
     room = room if isinstance(room, dict) else {}
     description = build_room_description(room)
     surfaces = [*description["wall_surface_ids"], description["floor_surface_id"], description["ceiling_surface_id"]]
-    materials = convert_surface_materials(room, surfaces)
+    materials = convert_surface_materials(room, surfaces, scattering_applied=ray_tracing_enabled(parameters))
     translation = description["translation_m"]
     microphones_backend = []
     for item in microphones:
