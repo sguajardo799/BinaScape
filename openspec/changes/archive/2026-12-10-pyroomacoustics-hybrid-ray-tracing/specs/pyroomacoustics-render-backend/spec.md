@@ -3,7 +3,11 @@
 ## RENAMED Requirements
 
 - FROM: `### Requirement: Image-source-only simulation with explicit parameters`
-- TO: `### Requirement: Image-source simulation with optional hybrid ray tracing
+- TO: `### Requirement: Image-source simulation with optional hybrid ray tracing`
+
+## MODIFIED Requirements
+
+### Requirement: Image-source simulation with optional hybrid ray tracing
 The backend SHALL compute room impulse responses with the Image Source Method. It SHALL use `pyroomacoustics.max_order` for shoebox rooms and `max_order_non_shoebox` for extruded rooms, the configured air-absorption flag, and the configured temperature and humidity when present (otherwise the backend's default propagation physics). Ray tracing SHALL be disabled unless enabled in the snapshot. Randomized image sources SHALL always be disabled.
 
 #### Scenario: Anechoic configuration

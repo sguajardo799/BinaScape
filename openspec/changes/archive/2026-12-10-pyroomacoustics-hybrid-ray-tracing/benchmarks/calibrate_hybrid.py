@@ -18,8 +18,8 @@ canonical T30 gate with resampling, and real worker subprocesses.
 
 Usage (repository root, extra installed)::
 
-    uv run python openspec/changes/pyroomacoustics-hybrid-ray-tracing/benchmarks/calibrate_hybrid.py \
-        --scenes 10 --workers 8 --out openspec/changes/pyroomacoustics-hybrid-ray-tracing/benchmarks/results.json
+    uv run python openspec/changes/archive/2026-12-10-pyroomacoustics-hybrid-ray-tracing/benchmarks/calibrate_hybrid.py \
+        --scenes 10 --workers 8 --out openspec/changes/archive/2026-12-10-pyroomacoustics-hybrid-ray-tracing/benchmarks/results.json
 """
 
 import argparse
@@ -31,7 +31,8 @@ import time
 
 import yaml
 
-REPOSITORY = Path(__file__).resolve().parents[4]
+# Search upward: the script lives deeper once its change is archived.
+REPOSITORY = next(parent for parent in Path(__file__).resolve().parents if (parent / "configs" / "experiments").is_dir())
 BASE_CONFIG = REPOSITORY / "configs" / "experiments" / "circular_array_fondef.yml"
 SABINE_BANDS_HZ = (125, 250, 500, 1000, 2000, 4000, 8000)
 BAND_ORDER = (31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
